@@ -1,0 +1,302 @@
+"use client";
+
+import { forwardRef, useEffect, useState, type ForwardedRef, type ReactElement } from "react";
+import type { Column, RowData } from "@tanstack/react-table";
+import type { GridFeatures } from "./features";
+import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, horizontalListSortingStrategy, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { GridContext } from "./context";
+import { ColumnChooser } from "./ColumnChooser";
+import { FilterRow } from "./FilterRow";
+import { Pager } from "./Pager";
+import { QuickFilter } from "./QuickFilter";
+import { BodyRow, HeaderCell, Regions, SortableBodyRow, SortableHeaderCell, cx, windowed } from "./parts";
+import { Totals } from "./Totals";
+import { Menu, type MenuItem } from "./Menu";
+import { StatusBar } from "./StatusBar";
+import { AdvancedFilter } from "./AdvancedFilter";
+import { GroupPanel } from "./GroupPanel";
+import { ChartPanel } from "./ChartPanel";
+import { isActive } from "./advanced";
+import { useGridViews } from "./persist";
+import { hasRowSpans } from "./spans";
+import { useGrid } from "./useGrid";
+import { useColumnDrag } from "./useColumnDrag";
+import { useColumnTransitions } from "./useColumnTransitions";
+import { cellMenuItems, columnMenuItems, viewsMenuItems } from "./menuItems";
+import { chartInput, type ChartInput } from "./chartInput";
+import type { GridRow } from "./useGrid";
+import type { DataGridProps, GridApi } from "./types";
+
+export type { DataGridProps, DataGridClassNames, GridApi, GridColumnDef, GridState, CellEditEvent } from "./types";
+
+function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: ForwardedRef<GridApi>) {
+  const {
+    height = 480, striped, loading, emptyMessage, className, classNames = {},
+    columnChooser, reorderableColumns, rowClass, onRowClick, autoRowHeight, rowDrag, onRowReorder, rowHeight = 40, fullWidthRows,
+    csvExport, excelExport, views: viewsProp, advancedFilter: advancedProp, groupPanel, charts, dir, printLayout, animate = true, statusBar, contextMenu, columnMenu, loadingOverlay, emptyOverlay,
+  } = props;
+  const { table, rows, virtualizer, scrollRef, locale, interaction, api, colWindow, viewportWidth, sizeOf, entering, ghosts } = useGrid(props, ref);
+  const { filterable, quickFilter, pagination, filterDebounce = 250 } = props;
+  const showToolbar = columnChooser || filterable || quickFilter || csvExport || excelExport || viewsProp || advancedProp || charts;
+  const viewStore = useGridViews(typeof viewsProp === "object" ? viewsProp.storageKey : undefined);
+  const pageSizes = typeof pagination === "object" && pagination.pageSizes ? pagination.pageSizes : [10, 25, 50, 100];
+  const headerGroups = table.getHeaderGroups();
+  const flat = headerGroups.length === 1;
+  const reorder = !!reorderableColumns && flat;
+
+  const columnDrag = useColumnDrag(table, { dir, animate });
+  const { drag, settle } = columnDrag;
+  const { entering: colEnter, settling: colSettling } = useColumnTransitions(table, animate);
+
+  const onRowDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const ids = rows.map((r) => r.id);
+    onRowReorder?.({
+      fromId: String(active.id), toId: String(over.id),
+      fromIndex: ids.indexOf(String(active.id)), toIndex: ids.indexOf(String(over.id)),
+    });
+  };
+
+  const fw = (row: GridRow<T>) =>
+    fullWidthRows && fullWidthRows.when(row.original) ? { render: () => fullWidthRows.render(row.original), width: viewportWidth } : undefined;
+  const rowSpanning = hasRowSpans(table);
+  useEffect(() => {
+    if (rowSpanning && (autoRowHeight || rowDrag))
+      console.warn("[tenag] spanRows is not supported together with autoRowHeight or rowDrag; merged cells may look wrong.");
+  }, [rowSpanning, autoRowHeight, rowDrag]);
+  const dragBlocked = table.state.sorting.length > 0 || table.state.columnFilters.length > 0 || table.state.globalFilter || props.externalFilter ? locale.rowDragBlocked : undefined;
+  const renderRow = (item: { index: number; start?: number }) => {
+    const row = rows[item.index]!;
+    const detailOf = (row as unknown as { detailOf?: typeof row }).detailOf;
+    if (detailOf && props.masterDetail) {
+      return (
+        <BodyRow
+          key={row.id} table={table} row={detailOf} index={item.index} start={item.start} size={sizeOf(item.index)} striped={false}
+          classNames={classNames} rowSpanning={rowSpanning} extraClass="tenag__row--detail"
+          fullWidth={{ render: () => props.masterDetail!.render(detailOf.original), width: viewportWidth, detail: true }}
+        />
+      );
+    }
+    const common = {
+      table, row, index: item.index, start: item.start, size: sizeOf(item.index), fullWidth: fw(row), autoHeight: autoRowHeight, striped,
+      classNames, shifts: drag ? columnDrag.shifts : settle ? { [settle.id]: settle.x } : undefined, draggingId: drag?.activeId, settleId: settle?.id, settleGo: settle?.go, entering: entering.has(row.id), colEnter, columnDragging: !!drag, placeholder: !!props.isPlaceholderRow?.(row.original), win: colWindow, rowSpanning,
+      extraClass: rowClass?.(row.original),
+      onClick: onRowClick ? (e: React.MouseEvent) => onRowClick(row.original, e) : undefined,
+      rowRef: autoRowHeight ? virtualizer.measureElement : undefined,
+    };
+    return rowDrag ? <SortableBodyRow key={row.id} {...common} dragDisabledReason={dragBlocked} /> : <BodyRow key={row.id} {...common} />;
+  };
+
+  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[]; label: string; returnTo: HTMLElement | null } | null>(null);
+  const closeMenu = () => {
+    setMenu((m) => {
+      (m?.returnTo ?? interaction.rootRef.current)?.focus({ preventScroll: true });
+      return null;
+    });
+  };
+  const openCellMenu = (rowId: string, columnId: string, x: number, y: number) => {
+    const defaults = cellMenuItems({
+      table, locale, api, rowId, columnId, excelExport: !!excelExport, csvExport: !!csvExport,
+      onChartRange: charts && interaction.getRangeCells() ? openChart : undefined,
+    });
+    if (!defaults) return false;
+    const items = typeof contextMenu === "function"
+      ? contextMenu({ rowId, columnId, value: table.getRow(rowId).getValue(columnId), row: table.getRow(rowId).original, defaultItems: defaults, api }) ?? defaults
+      : defaults;
+    if (items.length === 0) return false;
+    setMenu({ x, y, items, label: locale.contextMenu, returnTo: interaction.rootRef.current });
+    return true;
+  };
+  const onGridContextMenu = (e: React.MouseEvent) => {
+    if (!contextMenu) return;
+    const cell = (e.target as HTMLElement).closest<HTMLElement>("[data-cid]");
+    const rowId = cell?.dataset.rid;
+    const colId = cell?.dataset.cid;
+    if (!rowId || !colId || colId.startsWith("__")) return;
+    if (openCellMenu(rowId, colId, e.clientX, e.clientY)) {
+      e.preventDefault();
+      interaction.setFocus({ rowId, colId });
+    }
+  };
+  const onGridKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (contextMenu && e.target === e.currentTarget && (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) && interaction.focus) {
+      const el = document.getElementById(interaction.cellDomId(interaction.focus));
+      const r = el?.getBoundingClientRect();
+      e.preventDefault();
+      openCellMenu(interaction.focus.rowId, interaction.focus.colId, (r?.left ?? 0) + 8, (r?.bottom ?? 0) - 4);
+      return;
+    }
+    interaction.onKeyDown(e);
+  };
+  const [chart, setChart] = useState<ChartInput | null>(null);
+  const openChart = () => setChart(chartInput(table, interaction));
+  const openViewsMenu = (anchor: HTMLElement) => {
+    const r = anchor.getBoundingClientRect();
+    setMenu({ x: r.left, y: r.bottom + 2, items: viewsMenuItems(viewStore, locale, api), label: locale.views, returnTo: anchor });
+  };
+  const openColumnMenu = (column: Column<GridFeatures, T, unknown>, anchor: HTMLElement) => {
+    const r = anchor.getBoundingClientRect();
+    setMenu({ x: r.left, y: r.bottom + 2, items: columnMenuItems(column, locale, api), label: locale.columnMenu, returnTo: anchor });
+  };
+
+  const ghostRows = ghosts.map((g) => (
+    <BodyRow
+      key={`ghost-${g.key}`} table={table} row={g.row as never} index={0} start={g.start} size={rowHeight} striped={false}
+      classNames={classNames} win={colWindow} rowSpanning={rowSpanning} ghost
+    />
+  ));
+
+  const pinnedRows = (list: GridRow<T>[], name: string) =>
+    list.length > 0 && (
+      <div className={cx("tenag__pinned", `tenag__pinned--${name}`)} role="rowgroup">
+        {list.map((row, i) => (
+          <BodyRow
+            key={row.id} table={table} row={row} index={i} size={fullWidthRows?.height && fullWidthRows.when(row.original) ? fullWidthRows.height : rowHeight} fullWidth={fw(row)} autoHeight={autoRowHeight} striped={false}
+            classNames={classNames} pinnedRow win={colWindow} extraClass={rowClass?.(row.original)}
+            onClick={onRowClick ? (e) => onRowClick(row.original, e) : undefined}
+          />
+        ))}
+      </div>
+    );
+
+  const regionGroups = {
+    start: table.getStartHeaderGroups(),
+    center: table.getCenterHeaderGroups(),
+    end: table.getEndHeaderGroups(),
+  };
+  const headerRows = headerGroups.map((group, level) => (
+    <div key={group.id} className="tenag__hrow" role="row">
+      <Regions
+        table={table}
+        win={colWindow}
+        render={(region, w) =>
+          windowed(regionGroups[region][level]?.headers ?? [], (h) => h.getSize(), w, (h) =>
+            reorder ? (
+              <SortableHeaderCell key={h.id} table={table} header={h} className={classNames.headerCell} colEnter={colEnter.has(h.column.id)} settle={settle?.id === h.column.id ? settle : null} onMenu={columnMenu ? openColumnMenu : undefined} />
+            ) : (
+              <HeaderCell key={h.id} table={table} header={h} className={classNames.headerCell} colEnter={colEnter.has(h.column.id)} onMenu={columnMenu ? openColumnMenu : undefined} />
+            ),
+          )
+        }
+      />
+    </div>
+  ));
+
+  return (
+    <GridContext.Provider value={interaction}>
+    <div className={cx("tenag", animate && !printLayout && "tenag--animated", colSettling && "tenag--col-settle", className, classNames.root)} style={{ height: printLayout ? "auto" : height }} dir={dir}>
+      {showToolbar && (
+        <div className={cx("tenag__toolbar", classNames.toolbar)}>
+          {quickFilter && <QuickFilter table={table} locale={locale} debounce={filterDebounce} />}
+          <span className="tenag__spacer" />
+          {(filterable || quickFilter) && (table.state.columnFilters.length > 0 || table.state.globalFilter || isActive(api.getState().advancedFilter)) ? (
+            <button type="button" className="tenag__btn" onClick={() => { table.resetColumnFilters(true); table.setGlobalFilter(""); api.setState({ advancedFilter: null }); }}>
+              {locale.clearFilters}
+            </button>
+          ) : null}
+          {csvExport && (
+            <button type="button" className="tenag__btn" onClick={() => api.exportCsv()}>
+              {locale.exportCsv}
+            </button>
+          )}
+          {charts && (
+            <button type="button" className="tenag__btn" aria-haspopup="dialog" onClick={openChart}>
+              {locale.chart}
+            </button>
+          )}
+          {advancedProp && (
+            <AdvancedFilter
+              locale={locale}
+              value={api.getState().advancedFilter ?? null}
+              onChange={(g) => api.setState({ advancedFilter: g })}
+              columns={table.getAllLeafColumns().filter((c) => !c.id.startsWith("__")).map((c) => ({
+                id: c.id, label: typeof c.columnDef.header === "string" ? c.columnDef.header : c.id, type: (c.columnDef.meta as { filterType?: never } | undefined)?.filterType ?? "text",
+              }))}
+            />
+          )}
+          {viewsProp && (
+            <button type="button" className="tenag__btn" aria-haspopup="menu" onClick={(e) => openViewsMenu(e.currentTarget)}>
+              {locale.views}
+            </button>
+          )}
+          {excelExport && (
+            <button type="button" className="tenag__btn" onClick={() => api.exportXlsx()}>
+              {locale.exportExcel}
+            </button>
+          )}
+          {columnChooser && <ColumnChooser table={table} locale={locale} />}
+        </div>
+      )}
+      {groupPanel && <GroupPanel table={table} locale={locale} />}
+      {/* role=grid holds only header + rows (toolbar and pager are siblings) */}
+      <div
+        ref={interaction.rootRef}
+        className="tenag__grid"
+        role="grid"
+        aria-rowcount={rows.length}
+        aria-colcount={table.getVisibleLeafColumns().length}
+        tabIndex={0}
+        aria-activedescendant={interaction.focus ? interaction.cellDomId(interaction.focus) : undefined}
+        onKeyDown={onGridKeyDown}
+        onContextMenu={onGridContextMenu}
+        onMouseMove={props.rangeSelection ? interaction.onGridMouseMove : undefined}
+      >
+      <div ref={scrollRef} className={cx("tenag__viewport", printLayout && "tenag__viewport--print")}>
+        <div style={{ width: table.getTotalSize(), minWidth: "100%" }}>
+          <div className={cx("tenag__header", classNames.header)}>
+            {reorder ? (
+              <DndContext id={columnDrag.dndId} accessibility={columnDrag.accessibility} sensors={columnDrag.sensors} collisionDetection={closestCenter} onDragStart={columnDrag.onDragStart} onDragMove={columnDrag.onDragMove} onDragOver={columnDrag.onDragOver} onDragEnd={columnDrag.onDragEnd} onDragCancel={columnDrag.onDragCancel}>
+                <SortableContext items={table.getVisibleLeafColumns().map((c) => c.id)} strategy={horizontalListSortingStrategy}>
+                  {headerRows}
+                </SortableContext>
+              </DndContext>
+            ) : (
+              headerRows
+            )}
+            {filterable && <FilterRow table={table} locale={locale} debounce={filterDebounce} win={colWindow} />}
+            {pinnedRows(table.getTopRows(), "top")}
+          </div>
+
+          {loading ? (
+            <div className="tenag__loading">{loadingOverlay ?? locale.loading}</div>
+          ) : rows.length === 0 ? (
+            <div className="tenag__empty">{emptyOverlay ?? emptyMessage ?? locale.noRows}</div>
+          ) : (
+            rowDrag && !printLayout ? (
+              // dnd-kit renders hidden live regions next to its children, so the context must sit OUTSIDE the rowgroup
+              <DndContext id={`${columnDrag.dndId}-rows`} accessibility={columnDrag.accessibility} sensors={columnDrag.sensors} collisionDetection={closestCenter} onDragEnd={onRowDragEnd}>
+                <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
+                  <div className="tenag__body" role="rowgroup" style={{ height: virtualizer.getTotalSize() }}>
+                    {virtualizer.getVirtualItems().map(renderRow)}
+                    {ghostRows}
+                  </div>
+                </SortableContext>
+              </DndContext>
+            ) : (
+              <div className="tenag__body" role="rowgroup" style={printLayout ? { position: "static" } : { height: virtualizer.getTotalSize() }}>
+                {printLayout ? rows.map((_, index) => renderRow({ index })) : virtualizer.getVirtualItems().map(renderRow)}
+                {!printLayout && ghostRows}
+              </div>
+            )
+          )}
+          <div className={cx(props.totals && "tenag__footer")}>
+            {pinnedRows(table.getBottomRows(), "bottom")}
+            {props.totals && <Totals table={table} options={props.totals === true ? {} : props.totals} locale={locale} rowHeight={rowHeight} win={colWindow} />}
+          </div>
+        </div>
+      </div>
+      </div>
+      {statusBar && <StatusBar table={table} locale={locale} options={statusBar === true ? {} : statusBar} serverRowCount={props.serverSide ? props.rowCount : undefined} />}
+      {pagination && <Pager table={table} locale={locale} pageSizes={pageSizes} />}
+      {chart && <ChartPanel headers={chart.headers} rows={chart.rows} locale={locale} onClose={() => { setChart(null); interaction.rootRef.current?.focus({ preventScroll: true }); }} />}
+      {menu && <Menu x={menu.x} y={menu.y} items={menu.items} label={menu.label} onClose={closeMenu} />}
+    </div>
+    </GridContext.Provider>
+  );
+}
+
+/** Generic forwardRef so `T` is inferred from `data`/`columns`. */
+export const DataGrid = forwardRef(DataGridInner) as <T extends RowData>(
+  props: DataGridProps<T> & { ref?: ForwardedRef<GridApi> },
+) => ReactElement;
