@@ -26,6 +26,7 @@ export function People({ people }: { people: Person[] }) {
 - [Full API reference (all props, column meta, API, hooks, theme tokens)](llms-full.txt)
 - [Rules and pitfalls for AI coding agents](AGENTS.md)
 - [Copy-paste recipes (server data, editing, ERP totals, grouping, pivot, theming)](docs/recipes.md)
+- [Documentation index (guides per feature)](docs/README.md)
 - [README](README.md)
 
 ## Entry points
