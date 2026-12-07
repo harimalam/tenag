@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragMoveEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import type { RowData } from "@tanstack/react-table";
@@ -35,6 +35,12 @@ export function useColumnDrag<T extends RowData>(table: GridTable<T>, opts: { di
 
   const [drag, setDrag] = useState<DragState | null>(null);
   const [settle, setSettle] = useState<SettleState | null>(null);
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const frame = useRef(0);
+  useEffect(() => () => {
+    clearTimeout(settleTimer.current);
+    cancelAnimationFrame(frame.current);
+  }, []);
 
   const shifts: Record<string, number> = {};
   if (drag) {
@@ -56,8 +62,11 @@ export function useColumnDrag<T extends RowData>(table: GridTable<T>, opts: { di
     const x = dx - displaced * sign;
     if (!animate || Math.abs(x) < 1) return;
     setSettle({ id, x, go: false });
-    requestAnimationFrame(() => requestAnimationFrame(() => setSettle({ id, x: 0, go: true })));
-    setTimeout(() => setSettle(null), SETTLE_MS);
+    frame.current = requestAnimationFrame(() => {
+      frame.current = requestAnimationFrame(() => setSettle({ id, x: 0, go: true }));
+    });
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => setSettle(null), SETTLE_MS);
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {

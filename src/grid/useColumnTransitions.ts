@@ -17,6 +17,7 @@ export function useColumnTransitions<T extends RowData>(table: GridTable<T>, ani
   const [settling, setSettling] = useState(false);
   const previousVisible = useRef<string[] | null>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const enterTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const firstSizing = useRef(true);
 
   useEffect(() => {
@@ -27,7 +28,8 @@ export function useColumnTransitions<T extends RowData>(table: GridTable<T>, ani
     const added = ids.filter((id) => !before.includes(id));
     if (added.length && added.length < ids.length) {
       setEntering(new Set(added));
-      setTimeout(() => setEntering(new Set()), ENTER_MS);
+      clearTimeout(enterTimer.current);
+      enterTimer.current = setTimeout(() => setEntering(new Set()), ENTER_MS);
     }
   }, [visibleKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -41,6 +43,11 @@ export function useColumnTransitions<T extends RowData>(table: GridTable<T>, ani
     clearTimeout(settleTimer.current);
     settleTimer.current = setTimeout(() => setSettling(false), ENTER_MS);
   }, [sizingKey, visibleKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => () => {
+    clearTimeout(enterTimer.current);
+    clearTimeout(settleTimer.current);
+  }, []);
 
   return { entering, settling };
 }

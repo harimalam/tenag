@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
-import type { Cell, Column, Row, RowData } from "@tanstack/react-table";
+import type { Column, Row, RowData } from "@tanstack/react-table";
 import type { Virtualizer } from "@tanstack/react-virtual";
 import type { GridFeatures } from "./features";
 import { getMeta } from "./filters";
@@ -462,4 +462,3 @@ export function useGridInteraction<T extends RowData>(opts: {
 }
 
 export { same as sameCell };
-export type { Cell };
