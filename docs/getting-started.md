@@ -3,9 +3,11 @@
 ## Install
 
 ```bash
-pnpm add tenag
-pnpm add @tanstack/react-query    # only for `tenag/query`
+npm install tenag          # or: pnpm add tenag / yarn add tenag / bun add tenag
+npm install @tanstack/react-query    # only for `tenag/query`
 ```
+
+Package page: [npmjs.com/package/tenag](https://www.npmjs.com/package/tenag).
 
 Peer dependencies: `react` and `react-dom` 18.3+ or 19. `@tanstack/react-query` v5 is optional and only needed for the hooks in `tenag/query`.
 

@@ -33,9 +33,22 @@ feature set to an MIT package built on the best open-source pieces:
 
 ## 📦 Install
 
+📦 npm package: **[npmjs.com/package/tenag](https://www.npmjs.com/package/tenag)**
+
 ```bash
-pnpm add tenag            # or npm i tenag / yarn add tenag
-pnpm add @tanstack/react-query   # only if you use `tenag/query`
+npm install tenag
+# or
+pnpm add tenag
+# or
+yarn add tenag
+# or
+bun add tenag
+```
+
+If you use the server-data hooks from `tenag/query`, also install TanStack Query:
+
+```bash
+npm install @tanstack/react-query
 ```
 
 Requires React 18.3+ or 19.
