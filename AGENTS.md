@@ -1,6 +1,6 @@
 # AGENTS.md: using `tenag` correctly
 
-Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf, etc.) writing code that uses the `tenag` data grid. Machine-readable index: `llms.txt`; full reference: `llms-full.txt`; recipes: `docs/recipes.md`. All three ship inside the npm package (`node_modules/tenag-grid/`).
+Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf, etc.) writing code that uses the `tenag-grid` package (the tenag data grid). Machine-readable index: `llms.txt`; full reference: `llms-full.txt`; recipes: `docs/recipes.md`. All three ship inside the npm package (`node_modules/tenag-grid/`).
 
 ## What tenag is (and is not)
 

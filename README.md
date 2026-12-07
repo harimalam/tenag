@@ -3,6 +3,7 @@
 # 🧮 tenag
 
 **A free, themeable, high-performance data grid for React and Next.js.**
+npm package: `tenag-grid`.
 AG Grid-class features. MIT licensed. No license keys, no watermarks.
 
 [![npm version](https://img.shields.io/npm/v/tenag-grid?color=2563eb&logo=npm)](https://www.npmjs.com/package/tenag-grid)
