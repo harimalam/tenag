@@ -1,0 +1,148 @@
+/** All user-visible strings. Override any subset with the `locale` prop. */
+export interface GridLocale {
+  loading: string;
+  noRows: string;
+  rowDragBlocked: string;
+  setSelected: string;
+  setSelectAll: string;
+  clearAll: string;
+  searchValues: string;
+  exportExcel: string;
+  views: string;
+  saveView: string;
+  deleteView: string;
+  viewName: string;
+  noViews: string;
+  advancedFilter: string;
+  advAnd: string;
+  advOr: string;
+  advAddCondition: string;
+  advAddGroup: string;
+  advRemove: string;
+  groupBy: string;
+  addGroupColumn: string;
+  chart: string;
+  chartBar: string;
+  chartLine: string;
+  chartPie: string;
+  chartRange: string;
+  close: string;
+  noChartData: string;
+  statusBar: string;
+  statusRows: string;
+  statusOf: string;
+  statusSelected: string;
+  contextMenu: string;
+  columnMenu: string;
+  copy: string;
+  copyWithHeaders: string;
+  pinRowTop: string;
+  pinRowBottom: string;
+  unpinRow: string;
+  autoSizeColumn: string;
+  sortAsc: string;
+  sortDesc: string;
+  clearSort: string;
+  pinLeft: string;
+  pinRight: string;
+  unpinColumn: string;
+  hideColumn: string;
+  total: string;
+  pageTotal: string;
+  selectedTotal: string;
+  columns: string;
+  quickFilter: string;
+  clearFilters: string;
+  filterBy: string;
+  filterPlaceholder: string;
+  numberPlaceholder: string;
+  all: string;
+  yes: string;
+  no: string;
+  selectAll: string;
+  selectRow: string;
+  dragColumn: string;
+  dragRow: string;
+  rowsPerPage: string;
+  page: string;
+  of: string;
+  first: string;
+  previous: string;
+  next: string;
+  last: string;
+  exportCsv: string;
+}
+
+export const defaultLocale: GridLocale = {
+  loading: "Loading…",
+  noRows: "No rows to display",
+  rowDragBlocked: "Clear sorting and filters to reorder rows",
+  setSelected: "selected",
+  setSelectAll: "Select all",
+  clearAll: "Clear",
+  searchValues: "Search values",
+  exportExcel: "Export Excel",
+  views: "Views",
+  saveView: "Save current view…",
+  deleteView: "Delete view",
+  viewName: "Name for this view",
+  noViews: "No saved views",
+  advancedFilter: "Advanced filter",
+  advAnd: "Match all (AND)",
+  advOr: "Match any (OR)",
+  advAddCondition: "+ Condition",
+  advAddGroup: "+ Group",
+  advRemove: "Remove",
+  groupBy: "Group by",
+  addGroupColumn: "Add column…",
+  chart: "Chart",
+  chartBar: "Bar",
+  chartLine: "Line",
+  chartPie: "Pie",
+  chartRange: "Chart this range",
+  close: "Close",
+  noChartData: "Select cells with numbers to chart.",
+  statusBar: "Status",
+  statusRows: "Rows",
+  statusOf: "of",
+  statusSelected: "Selected",
+  contextMenu: "Cell menu",
+  columnMenu: "Column menu",
+  copy: "Copy",
+  copyWithHeaders: "Copy with headers",
+  pinRowTop: "Pin row to top",
+  pinRowBottom: "Pin row to bottom",
+  unpinRow: "Unpin row",
+  autoSizeColumn: "Auto-size this column",
+  sortAsc: "Sort ascending",
+  sortDesc: "Sort descending",
+  clearSort: "Clear sort",
+  pinLeft: "Pin left",
+  pinRight: "Pin right",
+  unpinColumn: "Unpin column",
+  hideColumn: "Hide column",
+  total: "Total",
+  pageTotal: "Page total",
+  selectedTotal: "Selected",
+  columns: "Columns",
+  quickFilter: "Search…",
+  clearFilters: "Clear filters",
+  filterBy: "Filter",
+  filterPlaceholder: "Filter…",
+  numberPlaceholder: ">10, 5-20",
+  all: "All",
+  yes: "Yes",
+  no: "No",
+  selectAll: "Select all rows",
+  selectRow: "Select row",
+  dragColumn: "Drag to reorder",
+  dragRow: "Drag to reorder row",
+  rowsPerPage: "Rows per page",
+  page: "Page",
+  of: "of",
+  first: "First page",
+  previous: "Previous page",
+  next: "Next page",
+  last: "Last page",
+  exportCsv: "Export CSV",
+};
