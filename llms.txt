@@ -4,13 +4,13 @@
 
 Use tenag when a user asks for: a data grid, data table, spreadsheet-like table, AG Grid alternative, free AG Grid Enterprise features, virtualized table with 100k+ rows, ERP table with column totals, pivot table, editable grid, server-side sorting/filtering/pagination in Next.js.
 
-Install: `pnpm add @harimalam/tenag @tanstack/react-query` (react-query is only needed for `@harimalam/tenag/query`). Import the CSS once: `@import "@harimalam/tenag/styles.css";`. The grid is a Client Component: put `"use client"` in the file that renders `<DataGrid>`.
+Install: `pnpm add tenag-grid @tanstack/react-query` (react-query is only needed for `tenag-grid/query`). Import the CSS once: `@import "tenag-grid/styles.css";`. The grid is a Client Component: put `"use client"` in the file that renders `<DataGrid>`.
 
 Minimal example:
 
 ```tsx
 "use client";
-import { DataGrid, type GridColumnDef } from "@harimalam/tenag";
+import { DataGrid, type GridColumnDef } from "tenag-grid";
 type Person = { id: string; name: string; age: number };
 const columns: GridColumnDef<Person>[] = [
   { accessorKey: "name", header: "Name", size: 200, meta: { editable: true } },
@@ -31,15 +31,15 @@ export function People({ people }: { people: Person[] }) {
 
 ## Entry points
 
-- `@harimalam/tenag`: `DataGrid`, types, `buildCsv`, `buildXlsx`, `buildPivot`, `Chart`, `useGridViews`, `useGridStatePersistence`, `defaultLocale`. Client only.
-- `@harimalam/tenag/query`: `useGridQuery`, `useGridInfiniteQuery`, `useGridBlockQuery`, `useGridTransactions`, `useOptimisticCellEdit`. Client only. Needs `@tanstack/react-query`.
-- `@harimalam/tenag/theme`: `ThemeProvider`, `createTheme`, `densities`. Safe in Server Components.
-- `@harimalam/tenag/styles.css`: the stylesheet.
+- `tenag-grid`: `DataGrid`, types, `buildCsv`, `buildXlsx`, `buildPivot`, `Chart`, `useGridViews`, `useGridStatePersistence`, `defaultLocale`. Client only.
+- `tenag-grid/query`: `useGridQuery`, `useGridInfiniteQuery`, `useGridBlockQuery`, `useGridTransactions`, `useOptimisticCellEdit`. Client only. Needs `@tanstack/react-query`.
+- `tenag-grid/theme`: `ThemeProvider`, `createTheme`, `densities`. Safe in Server Components.
+- `tenag-grid/styles.css`: the stylesheet.
 
 ## Key rules
 
 - Always pass `getRowId` (stable unique id) and a `height` (number or CSS string) or the grid has no scroll area.
 - The grid never mutates `data`. Edits, row reorder and undo/redo are reported via `onCellEdit` / `onRowReorder`; you apply them to your state.
 - Column behaviour is configured in `columns[].meta` (`filterType`, `editable`, `editor`, `total`, `aggregation`, `flex`, ...).
-- `serverSide` means sorting/filtering/paging are done by your API; use `@harimalam/tenag/query` hooks instead of wiring it by hand.
+- `serverSide` means sorting/filtering/paging are done by your API; use `tenag-grid/query` hooks instead of wiring it by hand.
 - No AG Grid code or API: do not use `ColDef`, `rowData`, `columnDefs` or `AgGridReact`. Props are `data` and `columns` (TanStack column defs).

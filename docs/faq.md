@@ -55,7 +55,7 @@ Contributions for any of these are welcome, see [CONTRIBUTING.md](../CONTRIBUTIN
 
 **Column widths or order reset on every render.** The `columns` array changes identity each render; move it to module scope or wrap it in `useMemo`.
 
-**Styles are missing or unstyled.** Import `@harimalam/tenag/styles.css` once globally.
+**Styles are missing or unstyled.** Import `tenag-grid/styles.css` once globally.
 
 **"Functions cannot be passed directly to Client Components" in Next.js.** Column definitions and callbacks contain functions. Define them in a client module (`"use client"`) and pass only serializable data from Server Components.
 

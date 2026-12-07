@@ -1,13 +1,13 @@
 # Server data
 
-Import from `@harimalam/tenag/query`. These hooks need a `QueryClientProvider` above them and return `{ query, gridProps }`: spread `gridProps` into `<DataGrid>` and add `columns` and `getRowId`.
+Import from `tenag-grid/query`. These hooks need a `QueryClientProvider` above them and return `{ query, gridProps }`: spread `gridProps` into `<DataGrid>` and add `columns` and `getRowId`.
 
 ## Paged: `useGridQuery`
 
 ```tsx
 "use client";
-import { DataGrid } from "@harimalam/tenag";
-import { useGridQuery } from "@harimalam/tenag/query";
+import { DataGrid } from "tenag-grid";
+import { useGridQuery } from "tenag-grid/query";
 
 export function Orders() {
   const { gridProps } = useGridQuery<Order>({

@@ -1,5 +1,5 @@
 {
-  "name": "@harimalam/tenag",
+  "name": "tenag-grid",
   "version": "0.1.0",
   "description": "Free, themeable enterprise data grid for Next.js built on TanStack Table, Virtual and Query",
   "license": "MIT",

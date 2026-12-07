@@ -2,17 +2,17 @@
 
 Short rules for AI assistants and other tools that generate code with tenag. Humans may find the checklist useful too.
 
-Machine-readable references ship in the npm package: `llms.txt` (index), `llms-full.txt` (complete reference) and `AGENTS.md` (setup checklist and pitfalls), all under `node_modules/@harimalam/tenag/`.
+Machine-readable references ship in the npm package: `llms.txt` (index), `llms-full.txt` (complete reference) and `AGENTS.md` (setup checklist and pitfalls), all under `node_modules/tenag-grid/`.
 
 ## Checklist
 
 1. Add `"use client"` to the file that renders `<DataGrid>`.
-2. Import `@harimalam/tenag/styles.css` once.
+2. Import `tenag-grid/styles.css` once.
 3. Pass `getRowId` and `height`.
 4. Keep `columns` stable (module scope or `useMemo`).
 5. Handle `onCellEdit` / `onRowReorder`; the grid never mutates `data`.
 6. Put grid features in `columns[].meta` (`filterType`, `editable`, `editor`, `total`, `aggregation`, `flex`).
-7. For server data use the hooks from `@harimalam/tenag/query` instead of wiring `serverSide` by hand.
+7. For server data use the hooks from `tenag-grid/query` instead of wiring `serverSide` by hand.
 
 ## Not AG Grid
 

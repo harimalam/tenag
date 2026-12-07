@@ -6,7 +6,7 @@ Copy-paste examples. All grids live in a file that starts with `"use client"`. T
 
 ```tsx
 "use client";
-import { DataGrid, type GridColumnDef } from "@harimalam/tenag";
+import { DataGrid, type GridColumnDef } from "tenag-grid";
 
 type Row = { id: string; name: string; age: number; active: boolean };
 const columns: GridColumnDef<Row>[] = [
@@ -33,20 +33,20 @@ export default async function Page() {
 ```tsx
 // app/people/people-grid.tsx
 "use client";
-import { DataGrid } from "@harimalam/tenag";
+import { DataGrid } from "tenag-grid";
 import { columns, type Person } from "./columns";   // columns contain functions, so define them in a client module
 export function PeopleGrid({ people }: { people: Person[] }) {
   return <DataGrid data={people} columns={columns} getRowId={(p) => p.id} height="70vh" />;
 }
 ```
-Global CSS (`app/globals.css`): `@import "@harimalam/tenag/styles.css";`
+Global CSS (`app/globals.css`): `@import "tenag-grid/styles.css";`
 
 ## 3. Editable grid (you own the data)
 
 ```tsx
 "use client";
 import { useState } from "react";
-import { DataGrid, type GridColumnDef } from "@harimalam/tenag";
+import { DataGrid, type GridColumnDef } from "tenag-grid";
 
 const columns: GridColumnDef<Row>[] = [
   { accessorKey: "name", header: "Name", meta: { editable: true, validate: (v) => (String(v).trim() ? null : "Required") } },
@@ -70,8 +70,8 @@ Ctrl+Z / Ctrl+Y undo and redo; they arrive as further `onCellEdit` calls.
 
 ```tsx
 "use client";
-import { DataGrid } from "@harimalam/tenag";
-import { useGridQuery } from "@harimalam/tenag/query";
+import { DataGrid } from "tenag-grid";
+import { useGridQuery } from "tenag-grid/query";
 
 export function Orders() {
   const { gridProps } = useGridQuery<Order>({
@@ -174,7 +174,7 @@ const columns: GridColumnDef<Row>[] = [
 }
 ```
 ```tsx
-import { ThemeProvider, createTheme } from "@harimalam/tenag/theme";
+import { ThemeProvider, createTheme } from "tenag-grid/theme";
 <ThemeProvider theme={createTheme({ colorPrimary: "#059669", rowHeight: "36px" })}><DataGrid … /></ThemeProvider>
 ```
 Tokens: `colorBg, colorSurface, colorBorder, colorText, colorTextMuted, colorPrimary, colorPrimaryContrast, colorRowHover, colorRowSelected, colorRowStripe, colorFocus, fontFamily, fontSize, radius, rowHeight, headerHeight, cellPaddingX` (CSS: `--tenag-color-primary`, `--tenag-row-height`, ...).
