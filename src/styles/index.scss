@@ -1,0 +1,9 @@
+@use "sass:meta";
+@use "tokens";
+
+// Low-priority layer: Tailwind utilities and project CSS win without !important.
+@layer tenag {
+  :root, .tenag-theme { @include tokens.tokens; }
+  .dark, [data-theme="dark"] { @include tokens.dark-tokens; }
+  @include meta.load-css("grid");
+}

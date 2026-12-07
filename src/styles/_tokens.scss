@@ -1,0 +1,31 @@
+// Default design tokens. Every value is a CSS custom property so a project can
+// re-theme at runtime (ThemeProvider / plain CSS) with no Sass required.
+@mixin tokens {
+  --tenag-color-bg: #ffffff;
+  --tenag-color-surface: #f8fafc;
+  --tenag-color-border: #e2e8f0;
+  --tenag-color-text: #0f172a;
+  --tenag-color-text-muted: #64748b;
+  --tenag-color-primary: #4f46e5;
+  --tenag-color-primary-contrast: #ffffff;
+  --tenag-color-row-hover: #f1f5f9;
+  --tenag-color-row-selected: #eef2ff;
+  --tenag-color-row-stripe: transparent;
+  --tenag-color-focus: #6366f1;
+  --tenag-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tenag-font-size: 13px;
+  --tenag-radius: 8px;
+  --tenag-row-height: 40px;
+  --tenag-header-height: 42px;
+  --tenag-cell-padding-x: 12px;
+}
+
+@mixin dark-tokens {
+  --tenag-color-bg: #0b1120;
+  --tenag-color-surface: #111827;
+  --tenag-color-border: #1f2937;
+  --tenag-color-text: #e5e7eb;
+  --tenag-color-text-muted: #94a3b8;
+  --tenag-color-row-hover: #172033;
+  --tenag-color-row-selected: #1e1b4b;
+}
