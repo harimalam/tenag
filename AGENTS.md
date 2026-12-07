@@ -1,6 +1,6 @@
 # AGENTS.md: using `tenag` correctly
 
-Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf, etc.) writing code that uses the `tenag` data grid. Machine-readable index: `llms.txt`; full reference: `llms-full.txt`; recipes: `docs/recipes.md`. All three ship inside the npm package (`node_modules/tenag/`).
+Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf, etc.) writing code that uses the `tenag` data grid. Machine-readable index: `llms.txt`; full reference: `llms-full.txt`; recipes: `docs/recipes.md`. All three ship inside the npm package (`node_modules/@harimalam/tenag/`).
 
 ## What tenag is (and is not)
 
@@ -10,8 +10,8 @@ Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf
 
 ## Setup checklist (do all of these)
 
-1. `pnpm add tenag` (and `@tanstack/react-query` only if using `tenag/query`). Peer deps: react 18.3+/19.
-2. Import the CSS once, globally: `@import "tenag/styles.css";` (CSS file) or `import "tenag/styles.css";` (root layout).
+1. `pnpm add @harimalam/tenag` (and `@tanstack/react-query` only if using `@harimalam/tenag/query`). Peer deps: react 18.3+/19.
+2. Import the CSS once, globally: `@import "@harimalam/tenag/styles.css";` (CSS file) or `import "@harimalam/tenag/styles.css";` (root layout).
 3. Render `<DataGrid>` in a file that starts with `"use client"`. In Next.js App Router, pass serializable data from a Server Component into a small client wrapper. Functions (`getRowId`, `cell`, `onCellEdit`, ...) cannot be passed from a Server Component to a Client Component.
 4. Give the grid `height` (e.g. `height={480}` or `"70vh"`). Without it there is no scroll viewport and virtualization cannot work.
 5. Pass `getRowId={(r) => r.id}`. Without it, row identity is the index and selection, editing, pinning and animations break when data is sorted or changes.
@@ -27,7 +27,7 @@ Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf
 | Row selection | `selection="single" \| "multiple"`; read with `ref.current.getSelectedRowIds()` or `state.rowSelection` |
 | Editing | `meta: { editable: true, editor: "text" \| "number" \| "date" \| "select" \| "largeText" \| "checkbox" }` + `onCellEdit` that updates your data |
 | Pagination | `pagination={{ pageSize: 25 }}` |
-| Server sort/filter/page | `useGridQuery` from `tenag/query`, spread `gridProps` |
+| Server sort/filter/page | `useGridQuery` from `@harimalam/tenag/query`, spread `gridProps` |
 | Infinite scroll | `useGridInfiniteQuery` |
 | 100k+ rows from server | `useGridBlockQuery` (block-based, skeleton rows) |
 | Column totals (ERP) | `totals` prop + `meta.total: "sum" \| "avg" \| "min" \| "max" \| "count" \| fn` |
@@ -44,7 +44,7 @@ Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf
 
 - **Immutable data:** the grid never writes to `data`. In `onCellEdit` copy and replace the row in your state (or call your API). Apply `edit.newValue` to `edit.columnId` of the row with id `edit.rowId`. Undo/redo and paste/fill also arrive through `onCellEdit` (check `edit.source`; edits with the same `edit.group` came from one paste/fill).
 - **Controlled state is optional:** use `initialState` for defaults (re-applies when it changes), `state` + `onStateChange` to control slices (slices you omit stay internal). Do not pass `state={{}}` expecting to reset: call `ref.current.resetState()`.
-- **`serverSide` is exclusive:** with `serverSide`, the grid does not sort/filter/page locally; your fetch function must apply `sorting`, `columnFilters`, `globalFilter`, `pagination`. `rowCount` is the server total. The `tenag/query` hooks wire all of this; prefer them.
+- **`serverSide` is exclusive:** with `serverSide`, the grid does not sort/filter/page locally; your fetch function must apply `sorting`, `columnFilters`, `globalFilter`, `pagination`. `rowCount` is the server total. The `@harimalam/tenag/query` hooks wire all of this; prefer them.
 - **Ref API:** `const ref = useRef<GridApi>(null); <DataGrid ref={ref} .../>`. Methods: `scrollToRow`, `getState`, `setState`, `resetState`, `getSelectedRowIds`, `selectAll`, `pinRow`, `clearFilters`, `autoSizeColumns`, `getCsv`, `exportCsv`, `getXlsx`, `exportXlsx`, `focusCell`, `startEditing`, `stopEditing`, `undo`, `redo`, `expandAll`, `collapseAll`.
 - **Row spanning** (`spanRows`) needs equal values adjacent (sort first) and does not work with `autoRowHeight` or `rowDrag`.
 - **`rowDrag`** is disabled while sorting or filters are active; reorder your own array in `onRowReorder`.
@@ -52,7 +52,7 @@ Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf
 - **Column ids:** `accessorKey` doubles as the column id. For `accessorFn` columns you must set `id`.
 - **Tailwind:** styles are in `@layer tenag`, so Tailwind utilities passed through `className` / `classNames` override them. Do not use `!important`.
 - **Do not wrap the grid in an element with `overflow: hidden` and no height**; give the grid its own `height`.
-- **Imports:** `import { DataGrid } from "tenag"`; hooks from `"tenag/query"`; theme from `"tenag/theme"`. There is no default export.
+- **Imports:** `import { DataGrid } from "@harimalam/tenag"`; hooks from `"@harimalam/tenag/query"`; theme from `"@harimalam/tenag/theme"`. There is no default export.
 - **Types:** `GridColumnDef<Row>`, `DataGridProps<Row>`, `GridApi`, `GridState`, `CellEditEvent<Row>`, `GridLocale`.
 
 ## Not built (do not promise these to the user)

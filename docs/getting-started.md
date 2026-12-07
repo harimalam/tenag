@@ -3,13 +3,13 @@
 ## Install
 
 ```bash
-npm install tenag          # or: pnpm add tenag / yarn add tenag / bun add tenag
-npm install @tanstack/react-query    # only for `tenag/query`
+npm install @harimalam/tenag          # or: pnpm add @harimalam/tenag / yarn add @harimalam/tenag / bun add @harimalam/tenag
+npm install @tanstack/react-query    # only for `@harimalam/tenag/query`
 ```
 
-Package page: [npmjs.com/package/tenag](https://www.npmjs.com/package/tenag).
+Package page: [npmjs.com/package/@harimalam/tenag](https://www.npmjs.com/package/@harimalam/tenag).
 
-Peer dependencies: `react` and `react-dom` 18.3+ or 19. `@tanstack/react-query` v5 is optional and only needed for the hooks in `tenag/query`.
+Peer dependencies: `react` and `react-dom` 18.3+ or 19. `@tanstack/react-query` v5 is optional and only needed for the hooks in `@harimalam/tenag/query`.
 
 ## Add the styles
 
@@ -17,16 +17,16 @@ Import the stylesheet once, globally. All rules live in `@layer tenag`, so your 
 
 ```css
 /* app/globals.css */
-@import "tenag/styles.css";
+@import "@harimalam/tenag/styles.css";
 ```
 
-or in a root layout: `import "tenag/styles.css";`.
+or in a root layout: `import "@harimalam/tenag/styles.css";`.
 
 ## Render a grid
 
 ```tsx
 "use client";
-import { DataGrid, type GridColumnDef } from "tenag";
+import { DataGrid, type GridColumnDef } from "@harimalam/tenag";
 
 type Person = { id: string; name: string; age: number };
 
@@ -65,7 +65,7 @@ export default async function Page() {
 ```tsx
 // app/people/people-grid.tsx
 "use client";
-import { DataGrid } from "tenag";
+import { DataGrid } from "@harimalam/tenag";
 import { columns, type Person } from "./columns";
 
 export function PeopleGrid({ people }: { people: Person[] }) {
@@ -73,7 +73,7 @@ export function PeopleGrid({ people }: { people: Person[] }) {
 }
 ```
 
-`tenag/theme` has no client-only code and can be used from Server Components.
+`@harimalam/tenag/theme` has no client-only code and can be used from Server Components.
 
 ## Turn features on
 

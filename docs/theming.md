@@ -29,7 +29,7 @@ All styling is plain CSS in `@layer tenag`, driven by `--tenag-*` variables. The
 ## ThemeProvider
 
 ```tsx
-import { ThemeProvider, createTheme, densities } from "tenag/theme";
+import { ThemeProvider, createTheme, densities } from "@harimalam/tenag/theme";
 
 <ThemeProvider theme={createTheme({ colorPrimary: "#059669", rowHeight: "36px", radius: "4px" })}>
   <DataGrid ... />
@@ -38,7 +38,7 @@ import { ThemeProvider, createTheme, densities } from "tenag/theme";
 <ThemeProvider theme={densities.compact}>…</ThemeProvider>   // compact | comfortable | spacious
 ```
 
-`createTheme` maps camelCase token names (`colorBg`, `colorSurface`, `colorBorder`, `colorText`, `colorTextMuted`, `colorPrimary`, `colorPrimaryContrast`, `colorRowHover`, `colorRowSelected`, `colorRowStripe`, `colorFocus`, `fontFamily`, `fontSize`, `radius`, `rowHeight`, `headerHeight`, `cellPaddingX`) to CSS variables. `tenag/theme` is safe in Server Components.
+`createTheme` maps camelCase token names (`colorBg`, `colorSurface`, `colorBorder`, `colorText`, `colorTextMuted`, `colorPrimary`, `colorPrimaryContrast`, `colorRowHover`, `colorRowSelected`, `colorRowStripe`, `colorFocus`, `fontFamily`, `fontSize`, `radius`, `rowHeight`, `headerHeight`, `cellPaddingX`) to CSS variables. `@harimalam/tenag/theme` is safe in Server Components.
 
 ## Dark mode
 
@@ -73,7 +73,7 @@ Because the styles are in `@layer tenag`, Tailwind utilities passed through `cla
 Every visible string can be replaced:
 
 ```tsx
-import { defaultLocale } from "tenag";
+import { defaultLocale } from "@harimalam/tenag";
 <DataGrid locale={{ noRows: "Aucune ligne", quickFilter: "Rechercher…", exportCsv: "Exporter en CSV" }} ... />
 ```
 

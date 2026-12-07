@@ -1,14 +1,14 @@
 # API reference
 
-Every export of `tenag`, `tenag/query` and `tenag/theme`. `T` is your row type.
+Every export of `tenag`, `@harimalam/tenag/query` and `@harimalam/tenag/theme`. `T` is your row type.
 
 ```ts
-import { DataGrid, type GridColumnDef, type DataGridProps, type GridApi, type GridState, type CellEditEvent, type GridLocale, type ColumnMetaOptions } from "tenag";
-import { useGridQuery, useGridInfiniteQuery, useGridBlockQuery, useGridTransactions, useOptimisticCellEdit } from "tenag/query";
-import { ThemeProvider, createTheme, densities } from "tenag/theme";
+import { DataGrid, type GridColumnDef, type DataGridProps, type GridApi, type GridState, type CellEditEvent, type GridLocale, type ColumnMetaOptions } from "@harimalam/tenag";
+import { useGridQuery, useGridInfiniteQuery, useGridBlockQuery, useGridTransactions, useOptimisticCellEdit } from "@harimalam/tenag/query";
+import { ThemeProvider, createTheme, densities } from "@harimalam/tenag/theme";
 ```
 
-Also exported from `tenag`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `buildPivot`, `Chart`, `buildChartData`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState` and the types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
+Also exported from `@harimalam/tenag`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `buildPivot`, `Chart`, `buildChartData`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState` and the types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
 
 ## `<DataGrid>` props
 
@@ -97,7 +97,7 @@ meta: {
 
 Arrows, Home/End (+Ctrl), PageUp/PageDown, Tab, Enter/F2 (edit), type-to-edit, Space (select row), Delete (clear), Ctrl+C/V/Z/Y/A, Shift+arrows (range), Shift+F10 / menu key (context menu), ArrowRight/Left expand/collapse groups, tree and detail rows, Escape closes menus and dialogs.
 
-## tenag/query hooks (need QueryClientProvider)
+## @harimalam/tenag/query hooks (need QueryClientProvider)
 
 All return `{ query, gridProps }`; spread `gridProps` into `<DataGrid>` and also pass `columns` and `getRowId`.
 

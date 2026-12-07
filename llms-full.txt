@@ -1,16 +1,16 @@
 # tenag: full API reference
 
-Package `tenag` (MIT). React 18.3+/19. Built on @tanstack/react-table v9, @tanstack/react-virtual, @dnd-kit; `tenag/query` needs @tanstack/react-query v5 (peer dependency).
-Entry points: `tenag` (client), `tenag/query` (client), `tenag/theme` (server-safe), `tenag/styles.css`.
+Package `@harimalam/tenag` (MIT). React 18.3+/19. Built on @tanstack/react-table v9, @tanstack/react-virtual, @dnd-kit; `@harimalam/tenag/query` needs @tanstack/react-query v5 (peer dependency).
+Entry points: `@harimalam/tenag` (client), `@harimalam/tenag/query` (client), `@harimalam/tenag/theme` (server-safe), `@harimalam/tenag/styles.css`.
 
 ## Import
 
 ```ts
-import { DataGrid, type GridColumnDef, type DataGridProps, type GridApi, type GridState, type CellEditEvent, type GridLocale } from "tenag";
-import { useGridQuery, useGridInfiniteQuery, useGridBlockQuery, useGridTransactions, useOptimisticCellEdit } from "tenag/query";
-import { ThemeProvider, createTheme } from "tenag/theme";
+import { DataGrid, type GridColumnDef, type DataGridProps, type GridApi, type GridState, type CellEditEvent, type GridLocale } from "@harimalam/tenag";
+import { useGridQuery, useGridInfiniteQuery, useGridBlockQuery, useGridTransactions, useOptimisticCellEdit } from "@harimalam/tenag/query";
+import { ThemeProvider, createTheme } from "@harimalam/tenag/theme";
 ```
-Other exports from `tenag`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState`, `Chart`, `buildChartData`, `buildPivot`; types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
+Other exports from `@harimalam/tenag`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState`, `Chart`, `buildChartData`, `buildPivot`; types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
 
 ## <DataGrid<T>> props
 
@@ -99,7 +99,7 @@ meta: {
 
 Arrows, Home/End (+Ctrl), PageUp/PageDown, Tab, Enter/F2 (edit), type-to-edit, Space (select row), Delete (clear), Ctrl+C/V/Z/Y/A, Shift+arrows (range), Shift+F10 / menu key (context menu), ArrowRight/Left expand/collapse groups, tree and detail rows, Escape closes menus and dialogs.
 
-## tenag/query hooks (need QueryClientProvider)
+## @harimalam/tenag/query hooks (need QueryClientProvider)
 
 All return `{ query, gridProps }`; spread `gridProps` into `<DataGrid>` and also pass `columns` and `getRowId`.
 

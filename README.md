@@ -5,7 +5,7 @@
 **A free, themeable, high-performance data grid for React and Next.js.**
 AG Grid-class features. MIT licensed. No license keys, no watermarks.
 
-[![npm version](https://img.shields.io/npm/v/tenag?color=2563eb&logo=npm)](https://www.npmjs.com/package/tenag)
+[![npm version](https://img.shields.io/npm/v/@harimalam/tenag?color=2563eb&logo=npm)](https://www.npmjs.com/package/@harimalam/tenag)
 [![CI](https://github.com/harimalam/tenag/actions/workflows/ci.yml/badge.svg)](https://github.com/harimalam/tenag/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-16a34a)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/types-included-3178c6?logo=typescript&logoColor=white)](docs/api-reference.md)
@@ -33,19 +33,19 @@ feature set to an MIT package built on the best open-source pieces:
 
 ## 📦 Install
 
-📦 npm package: **[npmjs.com/package/tenag](https://www.npmjs.com/package/tenag)**
+📦 npm package: **[npmjs.com/package/@harimalam/tenag](https://www.npmjs.com/package/@harimalam/tenag)**
 
 ```bash
-npm install tenag
+npm install @harimalam/tenag
 # or
-pnpm add tenag
+pnpm add @harimalam/tenag
 # or
-yarn add tenag
+yarn add @harimalam/tenag
 # or
-bun add tenag
+bun add @harimalam/tenag
 ```
 
-If you use the server-data hooks from `tenag/query`, also install TanStack Query:
+If you use the server-data hooks from `@harimalam/tenag/query`, also install TanStack Query:
 
 ```bash
 npm install @tanstack/react-query
@@ -55,14 +55,14 @@ Requires React 18.3+ or 19.
 
 ```css
 /* globals.css: works with or without Tailwind */
-@import "tenag/styles.css";
+@import "@harimalam/tenag/styles.css";
 ```
 
 ## 🚀 Quick start
 
 ```tsx
 "use client";
-import { DataGrid, type GridColumnDef } from "tenag";
+import { DataGrid, type GridColumnDef } from "@harimalam/tenag";
 
 type Person = { id: string; name: string; age: number };
 
@@ -123,8 +123,8 @@ See the [feature guide](docs/README.md) for each area in detail.
 | [FAQ and limits](docs/faq.md) | what's not included, migrating from AG Grid, troubleshooting |
 | [Usage guidance for AI assistants](docs/usage-guidance.md) | rules of thumb for code generators |
 
-Entry points: `tenag` (grid, client), `tenag/query` (TanStack Query hooks, client), `tenag/theme` (token helpers,
-safe in Server Components) and `tenag/styles.css`.
+Entry points: `@harimalam/tenag` (grid, client), `@harimalam/tenag/query` (TanStack Query hooks, client), `@harimalam/tenag/theme` (token helpers,
+safe in Server Components) and `@harimalam/tenag/styles.css`.
 
 ## 🤝 Contributing
 
