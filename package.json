@@ -106,5 +106,6 @@
   "homepage": "https://github.com/harimalam/tenag#readme",
   "bugs": {
     "url": "https://github.com/harimalam/tenag/issues"
-  }
+  },
+  "packageManager": "pnpm@12.0.0"
 }
