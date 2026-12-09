@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { OPS, OP_LABEL, needsValue, type AdvCondition, type AdvGroup, type AdvOp } from "./advanced";
 import type { FilterType } from "./filters";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 
 export interface AdvColumn { id: string; label: string; type: FilterType }
 
 const emptyGroup = (): AdvGroup => ({ type: "group", join: "and", items: [] });
 
 function Editor({ group, columns, locale, onChange, onRemove, depth }: {
-  group: AdvGroup; columns: AdvColumn[]; locale: GridLocale; onChange: (g: AdvGroup) => void; onRemove?: () => void; depth: number;
+  group: AdvGroup; columns: AdvColumn[]; locale: ResolvedGridLocale; onChange: (g: AdvGroup) => void; onRemove?: () => void; depth: number;
 }) {
   const typeOf = (id: string) => columns.find((c) => c.id === id)?.type ?? "text";
   const setItem = (i: number, it: AdvCondition | AdvGroup) => onChange({ ...group, items: group.items.map((x, k) => (k === i ? it : x)) });
@@ -68,7 +68,7 @@ function Editor({ group, columns, locale, onChange, onRemove, depth }: {
 
 /** Toolbar button + panel to build nested AND/OR conditions. Applies live. */
 export function AdvancedFilter({ columns, value, onChange, locale }: {
-  columns: AdvColumn[]; value: AdvGroup | null; onChange: (g: AdvGroup | null) => void; locale: GridLocale;
+  columns: AdvColumn[]; value: AdvGroup | null; onChange: (g: AdvGroup | null) => void; locale: ResolvedGridLocale;
 }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ x: 0, y: 0 });

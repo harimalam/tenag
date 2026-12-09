@@ -1,11 +1,11 @@
 "use client";
 
 import type { RowData } from "@tanstack/react-table";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
 /** Bar above the grid: chips for the columns rows are grouped by, plus a picker to add more. */
-export function GroupPanel<T extends RowData>({ table, locale }: { table: GridTable<T>; locale: GridLocale }) {
+export function GroupPanel<T extends RowData>({ table, locale }: { table: GridTable<T>; locale: ResolvedGridLocale }) {
   const grouping = table.state.grouping;
   const label = (id: string) => {
     const h = table.getColumn(id)?.columnDef.header;

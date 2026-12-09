@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Column, RowData } from "@tanstack/react-table";
 import type { GridFeatures } from "./features";
 import { getMeta } from "./filters";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
 const MAX_VALUES = 2000;
@@ -12,7 +12,7 @@ const MAX_VALUES = 2000;
 /** Excel-style checklist filter: pick the distinct values to keep. Filter value = string[] (undefined = all). */
 export function SetFilter<T extends RowData>({
   column, table, locale,
-}: { column: Column<GridFeatures, T, unknown>; table: GridTable<T>; locale: GridLocale }) {
+}: { column: Column<GridFeatures, T, unknown>; table: GridTable<T>; locale: ResolvedGridLocale }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [pos, setPos] = useState({ x: 0, y: 0 });

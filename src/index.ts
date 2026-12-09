@@ -1,7 +1,7 @@
 export * from "./grid/DataGrid";
 export { gridFeatures } from "./grid/features";
 export { matchNumber, type FilterType } from "./grid/filters";
-export { defaultLocale, type GridLocale } from "./grid/locale";
+export { defaultLocale, type GridLocale, type ResolvedGridLocale } from "./grid/locale";
 export * from "./theme";
 export { buildCsv, csvEscape, type CsvOptions } from "./grid/csv";
 export { buildXlsx } from "./grid/xlsx";

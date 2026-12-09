@@ -3,7 +3,7 @@
 import type { Row, RowData } from "@tanstack/react-table";
 import type { GridFeatures } from "./features";
 import { getMeta } from "./filters";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
 export interface StatusBarOptions {
@@ -18,7 +18,7 @@ const leaves = <T extends RowData>(list: R<T>[]): R<T>[] => list.flatMap((r) => 
 
 export function StatusBar<T extends RowData>({
   table, locale, options, serverRowCount,
-}: { table: GridTable<T>; locale: GridLocale; options: StatusBarOptions; serverRowCount?: number }) {
+}: { table: GridTable<T>; locale: ResolvedGridLocale; options: StatusBarOptions; serverRowCount?: number }) {
   const all = leaves(table.getCoreRowModel().rows as R<T>[]).length;
   const filtered = leaves(table.getFilteredRowModel().rows as R<T>[]);
   const selected = filtered.filter((r) => (r as unknown as { getIsSelected(): boolean }).getIsSelected());

@@ -1,12 +1,12 @@
 "use client";
 
 import type { RowData } from "@tanstack/react-table";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
 export function Pager<T extends RowData>({
   table, locale, pageSizes,
-}: { table: GridTable<T>; locale: GridLocale; pageSizes: number[] }) {
+}: { table: GridTable<T>; locale: ResolvedGridLocale; pageSizes: number[] }) {
   const { pageIndex, pageSize } = table.state.pagination;
   const total = table.getRowCount();
   const from = total === 0 ? 0 : pageIndex * pageSize + 1;

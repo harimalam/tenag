@@ -7,10 +7,10 @@ import { getMeta } from "./filters";
 import { SetFilter } from "./SetFilter";
 import { Regions, cellStyle, windowed } from "./parts";
 import type { ColWindow } from "./colWindow";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
-function FilterInput<T extends RowData>({ column, locale, debounce }: { column: Column<GridFeatures, T, unknown>; locale: GridLocale; debounce: number }) {
+function FilterInput<T extends RowData>({ column, locale, debounce }: { column: Column<GridFeatures, T, unknown>; locale: ResolvedGridLocale; debounce: number }) {
   const type = getMeta(column.columnDef).filterType ?? "text";
   const external = (column.getFilterValue() as string | undefined) ?? "";
   const [value, setValue] = useState(external);
@@ -52,7 +52,7 @@ function FilterInput<T extends RowData>({ column, locale, debounce }: { column: 
 
 export function FilterRow<T extends RowData>({
   table, locale, debounce = 250, win, rowIndex,
-}: { table: GridTable<T>; locale: GridLocale; debounce?: number; win?: ColWindow; rowIndex: number }) {
+}: { table: GridTable<T>; locale: ResolvedGridLocale; debounce?: number; win?: ColWindow; rowIndex: number }) {
   return (
     <div className="tenag__hrow tenag__frow" role="row" aria-rowindex={rowIndex}>
       <Regions

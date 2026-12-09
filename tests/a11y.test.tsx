@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { describe, it, expect } from "vitest";
-import { DataGrid, type GridColumnDef } from "../src";
+import { DataGrid, defaultLocale, type GridColumnDef, type GridLocale } from "../src";
 
 type P = { id: string; name: string; age: number; ok: boolean };
 const data: P[] = Array.from({ length: 5 }, (_, i) => ({ id: String(i), name: `n${i}`, age: i, ok: i % 2 === 0 }));
@@ -92,7 +92,19 @@ describe("row numbering for assistive technology", () => {
   });
 });
 
+/** Keys added in 0.2. A translation that predates them must still be a valid `GridLocale`. */
+type AddedIn02 = "selectColumn" | "dragHandleColumn" | "expandGroup" | "collapseGroup" | "expandRow" | "collapseRow" | "pagination"
+  | "notANumber" | "advGroup" | "advMatch" | "advColumn" | "advOperator" | "advValue" | "advValueTo" | "advOperators" | "formatNumber";
+
 describe("locale", () => {
+  it("accepts a complete translation written before 0.2 and fills the newer keys from the default", () => {
+    const legacy: Omit<typeof defaultLocale, AddedIn02> = { ...defaultLocale, selectAll: "Alle" };
+    const translation: GridLocale = legacy; // a type error here breaks existing translations
+    render(<DataGrid data={data} columns={columns} getRowId={(r) => r.id} selection="multiple" pagination locale={translation} />);
+    expect(screen.getByLabelText("Alle")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: defaultLocale.pagination })).toBeTruthy();
+  });
+
   it("reaches every built-in label", () => {
     render(
       <DataGrid data={data} columns={columns} getRowId={(r) => r.id} selection="multiple" rowDrag pagination

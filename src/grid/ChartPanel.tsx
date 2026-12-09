@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Chart, buildChartData, type ChartType } from "./Chart";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 
 /** Modal that charts a block of values as bar / line / pie. */
 export function ChartPanel({ headers, rows, locale, onClose }: {
-  headers: string[]; rows: unknown[][]; locale: GridLocale; onClose: () => void;
+  headers: string[]; rows: unknown[][]; locale: ResolvedGridLocale; onClose: () => void;
 }) {
   const [type, setType] = useState<ChartType>("bar");
   const closeBtn = useRef<HTMLButtonElement>(null);

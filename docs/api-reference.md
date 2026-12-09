@@ -8,7 +8,7 @@ import { useGridQuery, useGridInfiniteQuery, useGridBlockQuery, useGridTransacti
 import { ThemeProvider, createTheme, densities } from "tenag-grid/theme";
 ```
 
-Also exported from `tenag-grid`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `applyCellEdit`, `buildPivot`, `Chart`, `buildChartData`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState` and the types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
+Also exported from `tenag-grid`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `applyCellEdit`, `ResolvedGridLocale` (type), `buildPivot`, `Chart`, `buildChartData`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState` and the types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
 
 ## `<DataGrid>` props
 

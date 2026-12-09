@@ -10,7 +10,7 @@ import { DataGrid, type GridColumnDef, type DataGridProps, type GridApi, type Gr
 import { useGridQuery, useGridInfiniteQuery, useGridBlockQuery, useGridTransactions, useOptimisticCellEdit } from "tenag-grid/query";
 import { ThemeProvider, createTheme } from "tenag-grid/theme";
 ```
-Other exports from `tenag-grid`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `applyCellEdit`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState`, `Chart`, `buildChartData`, `buildPivot`; types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
+Other exports from `tenag-grid`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `applyCellEdit`, `ResolvedGridLocale` (type), `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState`, `Chart`, `buildChartData`, `buildPivot`; types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
 
 ## <DataGrid<T>> props
 

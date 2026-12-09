@@ -1,6 +1,6 @@
 import type { Column, RowData } from "@tanstack/react-table";
 import type { GridFeatures } from "./features";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { MenuItem } from "./Menu";
 import type { useGridViews } from "./persist";
 import type { GridApi } from "./types";
@@ -12,7 +12,7 @@ export const columnLabel = <T extends RowData>(column: Column<GridFeatures, T, u
 
 interface CellMenuContext<T extends RowData> {
   table: GridTable<T>;
-  locale: GridLocale;
+  locale: ResolvedGridLocale;
   api: GridApi;
   rowId: string;
   columnId: string;
@@ -48,7 +48,7 @@ export function cellMenuItems<T extends RowData>(ctx: CellMenuContext<T>): MenuI
   ];
 }
 
-export function columnMenuItems<T extends RowData>(column: Column<GridFeatures, T, unknown>, locale: GridLocale, api: GridApi): MenuItem[] {
+export function columnMenuItems<T extends RowData>(column: Column<GridFeatures, T, unknown>, locale: ResolvedGridLocale, api: GridApi): MenuItem[] {
   const pinned = column.getIsPinned();
   return [
     ...(column.getCanSort()
@@ -70,7 +70,7 @@ export function columnMenuItems<T extends RowData>(column: Column<GridFeatures, 
   ];
 }
 
-export function viewsMenuItems(store: ReturnType<typeof useGridViews>, locale: GridLocale, api: GridApi): MenuItem[] {
+export function viewsMenuItems(store: ReturnType<typeof useGridViews>, locale: ResolvedGridLocale, api: GridApi): MenuItem[] {
   const { views } = store;
   return [
     ...views.map((v) => ({

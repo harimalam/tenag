@@ -6,7 +6,7 @@ import type { GridFeatures } from "./features";
 import { aggregate, getMeta, type TotalSpec } from "./filters";
 import { Regions, cx, windowed } from "./parts";
 import type { ColWindow } from "./colWindow";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
 export type TotalScope = "filtered" | "page" | "selected";
@@ -54,7 +54,7 @@ export function totalsModel<T extends RowData>(table: GridTable<T>, options: Tot
 /** Pinned total rows at the bottom of the grid (ERP-style footer). */
 export function Totals<T extends RowData>({
   table, model, locale, rowHeight, win, rowIndexBase,
-}: { table: GridTable<T>; model: TotalsModel<T>; locale: GridLocale; rowHeight: number; win?: ColWindow; rowIndexBase: number }) {
+}: { table: GridTable<T>; model: TotalsModel<T>; locale: ResolvedGridLocale; rowHeight: number; win?: ColWindow; rowIndexBase: number }) {
   const { options, scopes, labelId, filtered, selected } = model;
   const rowsFor = (s: TotalScope) => (s === "filtered" ? filtered : s === "page" ? leaves(table.getRowModel().rows as R<T>[]) : selected);
   const label = (s: TotalScope) => (s === "filtered" ? locale.total : s === "page" ? locale.pageTotal : locale.selectedTotal);
