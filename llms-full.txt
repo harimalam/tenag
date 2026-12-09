@@ -1,4 +1,4 @@
-# tenag: full API reference
+# tenAG: full API reference
 
 Package `tenag-grid` (MIT). React 18.3+/19. Built on @tanstack/react-table v9, @tanstack/react-virtual, @dnd-kit; `tenag-grid/query` needs @tanstack/react-query v5 (peer dependency).
 Entry points: `tenag-grid` (client), `tenag-grid/query` (client), `tenag-grid/theme` (server-safe), `tenag-grid/styles.css`.
@@ -109,7 +109,7 @@ All return `{ query, gridProps }`; spread `gridProps` into `<DataGrid>` and also
 - `useGridTransactions<T>(queryKey, getRowId)`: add / update / remove rows in the cache (`RowTransaction = { add?, update?, remove?, addIndex? }`); pure helpers `applyRowTransaction`, `applyToQueryData`, `applyTransaction`.
 - `useOptimisticCellEdit<T>({ queryKey, getRowId, mutationFn, invalidate = true })`: returns an `onCellEdit` handler that updates the cache immediately and rolls back if `mutationFn` rejects.
 
-## Persistence hooks (from `tenag`)
+## Persistence hooks (from `tenag-grid`)
 
 - `useGridStatePersistence(key, { storage?, debounce = 300 })` → `{ initialState, onStateChange, reset }`; spread into `<DataGrid>`.
 - `useGridViews(key?, storage?)`: named saved views.
@@ -130,7 +130,7 @@ No server-side grouping/aggregation, no tool panels/sidebar, no drag-and-drop pi
 
 ## Migrating from AG Grid
 
-| AG Grid | tenag |
+| AG Grid | tenAG |
 |---|---|
 | `rowData` | `data` |
 | `columnDefs` | `columns` (TanStack defs) |

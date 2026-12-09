@@ -1,8 +1,8 @@
-# AGENTS.md: using `tenag` correctly
+# AGENTS.md: using `tenag-grid` correctly
 
-Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf, etc.) writing code that uses the `tenag-grid` package (the tenag data grid). Machine-readable index: `llms.txt`; full reference: `llms-full.txt`; recipes: `docs/recipes.md`. All three ship inside the npm package (`node_modules/tenag-grid/`).
+Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf, etc.) writing code that uses the `tenag-grid` package (the tenAG data grid). Machine-readable index: `llms.txt`; full reference: `llms-full.txt`; recipes: `docs/recipes.md`. All three ship inside the npm package (`node_modules/tenag-grid/`).
 
-## What tenag is (and is not)
+## What tenAG is (and is not)
 
 - A React data grid on TanStack Table v9. Column definitions are **TanStack column defs** (`accessorKey`, `accessorFn`, `header`, `cell`, `size`, `id`) plus a `meta` object for grid features.
 - It is **not AG Grid**. There is no `rowData`, `columnDefs`, `colDef`, `gridOptions`, `AgGridReact`, `valueGetter` or `cellRenderer`. Translate: `rowData` → `data`, `columnDefs` → `columns`, `field` → `accessorKey`, `headerName` → `header`, `width` → `size`, `valueGetter` → `accessorFn`, `cellRenderer` → `cell`.

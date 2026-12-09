@@ -2,15 +2,15 @@
 
 ## Is it really free?
 
-Yes. tenag is MIT licensed with no license keys, no watermark and no paid tier. It builds on TanStack Table, TanStack Virtual, TanStack Query and dnd-kit, which are also MIT.
+Yes. tenAG is MIT licensed with no license keys, no watermark and no paid tier. It builds on TanStack Table, TanStack Virtual, TanStack Query and dnd-kit, which are also MIT.
 
 ## How does it compare with AG Grid?
 
-tenag covers the AG Grid Community feature set and many features AG Grid sells as Enterprise: row grouping with aggregation, pivoting, range selection with a fill handle, Excel export, a set filter, integrated charts, master/detail, tree data, a server-side row model with blocks, context menus and a status bar. It is not API-compatible: columns are TanStack column defs.
+tenAG covers the AG Grid Community feature set and many features AG Grid sells as Enterprise: row grouping with aggregation, pivoting, range selection with a fill handle, Excel export, a set filter, integrated charts, master/detail, tree data, a server-side row model with blocks, context menus and a status bar. It is not API-compatible: columns are TanStack column defs.
 
 ### Migrating from AG Grid
 
-| AG Grid | tenag |
+| AG Grid | tenAG |
 |---|---|
 | `rowData` | `data` |
 | `columnDefs` | `columns` (TanStack defs) |

@@ -1,6 +1,6 @@
-# tenag documentation
+# tenAG documentation
 
-tenag is a free, MIT-licensed data grid for React and Next.js. Start with **Getting started**, then pick the guides you need.
+tenAG is a free, MIT-licensed data grid for React and Next.js. Start with **Getting started**, then pick the guides you need.
 
 ## Start here
 

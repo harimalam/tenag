@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧮 tenag
+# 🧮 tenAG
 
 **A free, themeable, high-performance data grid for React and Next.js.**
 npm package: `tenag-grid`.
@@ -18,9 +18,9 @@ AG Grid-class features. MIT licensed. No license keys, no watermarks.
 
 ---
 
-## ✨ Why tenag
+## ✨ Why tenAG
 
-Data grids with grouping, pivoting, Excel export and server-side rows are usually paid products. **tenag** brings that
+Data grids with grouping, pivoting, Excel export and server-side rows are usually paid products. **tenAG** brings that
 feature set to an MIT package built on the best open-source pieces:
 [TanStack Table v9](https://tanstack.com/table), [TanStack Virtual](https://tanstack.com/virtual) and
 [TanStack Query](https://tanstack.com/query).
@@ -129,7 +129,7 @@ safe in Server Components) and `tenag-grid/styles.css`.
 
 ## 🤝 Contributing
 
-tenag is built in the open and **contributions of every size are welcome**: bug reports, docs fixes, tests, new features.
+tenAG is built in the open and **contributions of every size are welcome**: bug reports, docs fixes, tests, new features.
 
 - 🐛 Found a bug? [Open an issue](https://github.com/harimalam/tenag/issues/new/choose) with a minimal reproduction.
 - 💡 Have an idea? Start a feature request so we can agree on the API first.
@@ -148,4 +148,4 @@ range-selecting.
 
 ## 📄 License
 
-[MIT](LICENSE) © tenag contributors. Free for personal and commercial use.
+[MIT](LICENSE) © tenAG contributors. Free for personal and commercial use.

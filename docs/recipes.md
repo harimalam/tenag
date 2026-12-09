@@ -1,4 +1,4 @@
-# tenag recipes
+# tenAG recipes
 
 Copy-paste examples. All grids live in a file that starts with `"use client"`. Types: `Row` is your own row type.
 

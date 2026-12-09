@@ -1,6 +1,6 @@
 # API reference
 
-Every export of `tenag`, `tenag-grid/query` and `tenag-grid/theme`. `T` is your row type.
+Every export of `tenag-grid`, `tenag-grid/query` and `tenag-grid/theme`. `T` is your row type.
 
 ```ts
 import { DataGrid, type GridColumnDef, type DataGridProps, type GridApi, type GridState, type CellEditEvent, type GridLocale, type ColumnMetaOptions } from "tenag-grid";
@@ -107,7 +107,7 @@ All return `{ query, gridProps }`; spread `gridProps` into `<DataGrid>` and also
 - `useGridTransactions<T>(queryKey, getRowId)`: add / update / remove rows in the cache (`RowTransaction = { add?, update?, remove?, addIndex? }`); pure helpers `applyRowTransaction`, `applyToQueryData`, `applyTransaction`.
 - `useOptimisticCellEdit<T>({ queryKey, getRowId, mutationFn, invalidate = true })`: returns an `onCellEdit` handler that updates the cache immediately and rolls back if `mutationFn` rejects.
 
-## Persistence hooks (from `tenag`)
+## Persistence hooks (from `tenag-grid`)
 
 - `useGridStatePersistence(key, { storage?, debounce = 300 })` → `{ initialState, onStateChange, reset }`; spread into `<DataGrid>`.
 - `useGridViews(key?, storage?)`: named saved views.

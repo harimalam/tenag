@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: input
     id: version
-    attributes: { label: tenag version, placeholder: "0.1.0" }
+    attributes: { label: tenAG version, placeholder: "0.1.0" }
     validations: { required: true }
   - type: textarea
     id: repro

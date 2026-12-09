@@ -16,7 +16,7 @@ Machine-readable references ship in the npm package: `llms.txt` (index), `llms-f
 
 ## Not AG Grid
 
-tenag uses `data` and `columns` (TanStack column defs). There is no `rowData`, `columnDefs`, `colDef` or `AgGridReact`. See the [migration table](faq.md#migrating-from-ag-grid).
+tenAG uses `data` and `columns` (TanStack column defs). There is no `rowData`, `columnDefs`, `colDef` or `AgGridReact`. See the [migration table](faq.md#migrating-from-ag-grid).
 
 ## Don't promise what is not built
 
