@@ -1,5 +1,6 @@
 import type { RowData } from "@tanstack/react-table";
 import type { GridColumnDef } from "./types";
+import { dayKey } from "./dates";
 import { defId } from "./flex";
 import { getMeta, matchNumber, type FilterType } from "./filters";
 
@@ -29,11 +30,6 @@ export const OP_LABEL: Record<AdvOp, string> = {
 
 export const needsValue = (op: AdvOp) => !["blank", "notBlank", "isTrue", "isFalse"].includes(op);
 
-const day = (v: unknown) => {
-  const d = v instanceof Date ? v : new Date(v as string | number);
-  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
-};
-
 export function evalCondition(c: AdvCondition, value: unknown, type: FilterType): boolean {
   const blank = value == null || value === "";
   if (c.op === "blank") return blank;
@@ -58,7 +54,7 @@ export function evalCondition(c: AdvCondition, value: unknown, type: FilterType)
     }
   }
   if (type === "date") {
-    const d = day(value);
+    const d = dayKey(value);
     if (!d) return false;
     return c.op === "before" ? d < q : c.op === "after" ? d > q : d === q;
   }

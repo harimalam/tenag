@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import type { Column, Row, RowData } from "@tanstack/react-table";
 import type { Virtualizer } from "@tanstack/react-virtual";
 import type { GridFeatures } from "./features";
+import { formatDateText } from "./dates";
 import { getMeta } from "./filters";
 import { fillRect, fillValues, parseTsv, rectOf, toTsv, type Rect } from "./range";
 
@@ -182,7 +183,7 @@ export function useGridInteraction<T extends RowData>(opts: {
 
   const cellText = (ref: CellRef) => {
     const v = (live.current.table.getRow(ref.rowId) as unknown as { getValue(id: string): unknown }).getValue(ref.colId);
-    return v == null ? "" : v instanceof Date ? v.toISOString() : String(v);
+    return v == null ? "" : v instanceof Date ? formatDateText(v) : String(v);
   };
 
   const paste = async (ref: CellRef) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { dayKey } from "./dates";
 import type { ColumnMetaOptions } from "./filters";
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
 
 const toInput = (v: unknown, type: string) => {
   if (v == null) return "";
-  if (type === "date") { const d = v instanceof Date ? v : new Date(v as string); return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10); }
+  if (type === "date") return dayKey(v);
   return String(v);
 };
 
