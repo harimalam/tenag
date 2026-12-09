@@ -1,3 +1,5 @@
+import { dayKey } from "./dates";
+import type { ColumnMetaOptions } from "./filters";
 import type { CellEditEvent } from "./interaction";
 
 /** Keys that would write to an object's prototype instead of the row. */
@@ -27,4 +29,37 @@ export function applyCellEdit<T>(row: T, edit: Pick<CellEditEvent<T>, "columnId"
     throw new Error(`[tenag] applyCellEdit: "${edit.field}" is not a valid field path.`);
   }
   return setIn(row, keys, edit.newValue) as T;
+}
+
+export type ParsedCellText = { ok: true; value: unknown } | { ok: false };
+
+/**
+ * Turn pasted text into the value the column's editor would produce, so a paste cannot store what the editor would
+ * refuse: numbers must parse, dates become "YYYY-MM-DD", select columns accept only one of their options (by value or
+ * label), and `validate` gets the last word. Blank text clears number and date cells like Delete does.
+ */
+export function parseCellText(meta: ColumnMetaOptions, text: string, row: unknown): ParsedCellText {
+  const t = text.trim();
+  let value: unknown = text;
+  if (meta.editor === "number") {
+    value = t === "" ? null : Number(t);
+    if (Number.isNaN(value)) return { ok: false };
+  } else if (meta.editor === "date") {
+    value = t === "" ? null : dayKey(t);
+    if (value === "") return { ok: false };
+  } else if (meta.editor === "checkbox") {
+    value = /^(true|1|yes)$/i.test(t);
+  } else if (meta.editor === "select" && meta.options) {
+    const option = meta.options.map((o) => (typeof o === "string" ? { label: o, value: o } : o)).find((o) => o.value === t || o.label === t);
+    if (!option) return { ok: false };
+    value = option.value;
+  }
+  return meta.validate?.(value, row) ? { ok: false } : { ok: true, value };
+}
+
+/** What Delete leaves in a cell: null for number and date columns, false for checkboxes, else "". */
+export function emptyCellValue(meta: ColumnMetaOptions): unknown {
+  if (meta.editor === "number" || meta.editor === "date") return null;
+  if (meta.editor === "checkbox") return false;
+  return "";
 }

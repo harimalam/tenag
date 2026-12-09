@@ -56,6 +56,8 @@ Ctrl+Z and Ctrl+Y (or `api.undo()` / `api.redo()`) replay edits through `onCellE
 - **Copy**: Ctrl+C copies the block as tab-separated text (pastes into Excel and Sheets).
 - **Paste**: Ctrl+V pastes a block into editable cells. A single value fills the whole selection.
 - **Delete** clears editable cells in the range.
+
+Pasted text is converted the way the column's editor converts input: `number` columns need a number, `date` columns a date (stored as `YYYY-MM-DD`), `select` columns one of their `options` (by value or label), and `validate` must accept the value; cells whose text does not fit are skipped. Delete leaves `null` in number and date cells, `false` in checkbox cells and `""` elsewhere, unless `validate` refuses an empty value.
 - **Fill handle**: drag the square at the corner of the selection to continue number series (1, 2 → 3, 4, 5) or repeat text.
 
 ## Optimistic saves

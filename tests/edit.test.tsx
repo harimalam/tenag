@@ -2,6 +2,7 @@ import { fireEvent, render, renderHook, waitFor, act } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { DataGrid, applyCellEdit, type CellEditEvent, type GridColumnDef } from "../src";
+import { emptyCellValue, parseCellText } from "../src/grid/edit";
 import { updateCachedRow, useOptimisticCellEdit } from "../src/query";
 
 type Person = { id: string; name: string; address: { city: string; zip: string } };
@@ -112,5 +113,40 @@ describe("useOptimisticCellEdit", () => {
     await act(async () => rejects[0]!(new Error("save failed")));
     await settled();
     expect(cached()[0]!.address.city).toBe("Delhi");
+  });
+});
+
+describe("pasted text", () => {
+  it("takes the type of the column's editor and rejects what the editor would refuse", () => {
+    expect(parseCellText({ editor: "number" }, " 42 ", {})).toEqual({ ok: true, value: 42 });
+    expect(parseCellText({ editor: "number" }, "abc", {})).toEqual({ ok: false });
+    expect(parseCellText({ editor: "number" }, "", {})).toEqual({ ok: true, value: null });
+    expect(parseCellText({ editor: "date" }, "2024-01-02", {})).toEqual({ ok: true, value: "2024-01-02" });
+    expect(parseCellText({ editor: "date" }, "someday", {})).toEqual({ ok: false });
+    expect(parseCellText({ editor: "checkbox" }, "Yes", {})).toEqual({ ok: true, value: true });
+    const select = { editor: "select" as const, options: ["Lead", { label: "Closed won", value: "won" }] };
+    expect(parseCellText(select, "Closed won", {})).toEqual({ ok: true, value: "won" });
+    expect(parseCellText(select, "Maybe", {})).toEqual({ ok: false });
+    expect(parseCellText({ validate: (v) => (v === "" ? "Required" : null) }, "", {})).toEqual({ ok: false });
+    expect(parseCellText({}, "  spaced  ", {})).toEqual({ ok: true, value: "  spaced  " });
+  });
+  it("clears cells to an empty value of the column's type", () => {
+    expect([emptyCellValue({ editor: "number" }), emptyCellValue({ editor: "date" }), emptyCellValue({ editor: "checkbox" }), emptyCellValue({})]).toEqual([null, null, false, ""]);
+  });
+
+  it("is not committed when it is not a number", async () => {
+    type Row = { id: string; qty: number };
+    const onCellEdit = vi.fn();
+    const readText = vi.fn(async () => "abc");
+    Object.defineProperty(navigator, "clipboard", { value: { readText, writeText: vi.fn() }, configurable: true });
+    const { container } = render(
+      <DataGrid<Row> data={[{ id: "1", qty: 1 }]} columns={[{ accessorKey: "qty", header: "Qty", size: 80, meta: { editable: true, editor: "number" } }]} getRowId={(r) => r.id} onCellEdit={onCellEdit} />,
+    );
+    const grid = container.querySelector('[role="grid"]')!;
+    fireEvent.keyDown(grid, { key: "ArrowDown" });
+    fireEvent.keyDown(grid, { key: "v", ctrlKey: true });
+    await waitFor(() => expect(readText).toHaveBeenCalled());
+    await act(async () => {});
+    expect(onCellEdit).not.toHaveBeenCalled();
   });
 });
