@@ -18,25 +18,45 @@ export function pickPersisted(s: GridState): PersistedGridState {
 
 export const serializeState = (s: GridState) => JSON.stringify(pickPersisted(s));
 
-/** Parse saved JSON defensively; returns undefined for anything malformed. */
+const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
+const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
+const recordOf = <V>(v: unknown, ok: (x: unknown) => x is V): Record<string, V> | undefined =>
+  isRecord(v) && Object.values(v).every(ok) ? (v as Record<string, V>) : undefined;
+const isBoolean = (x: unknown): x is boolean => typeof x === "boolean";
+const isWidth = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x > 0;
+
+/**
+ * Parse saved JSON defensively. Saved state may be old, hand-edited or from another grid, so every slice is checked
+ * down to its entries; a slice that does not fit is dropped (the grid keeps its default) instead of reaching the table.
+ */
 export function parseState(json: string | null | undefined): Partial<GridState> | undefined {
   if (!json) return undefined;
+  let p: unknown;
   try {
-    const p = JSON.parse(json) as Partial<PersistedGridState>;
-    if (!p || typeof p !== "object") return undefined;
-    const out: Partial<GridState> = {};
-    if (Array.isArray(p.sorting)) out.sorting = p.sorting;
-    if (Array.isArray(p.columnFilters)) out.columnFilters = p.columnFilters;
-    if (typeof p.globalFilter === "string") out.globalFilter = p.globalFilter;
-    if (p.columnVisibility && typeof p.columnVisibility === "object") out.columnVisibility = p.columnVisibility;
-    if (Array.isArray(p.columnOrder)) out.columnOrder = p.columnOrder;
-    if (p.columnSizing && typeof p.columnSizing === "object") out.columnSizing = p.columnSizing;
-    if (p.columnPinning && typeof p.columnPinning === "object") out.columnPinning = p.columnPinning;
-    if (typeof p.pageSize === "number") out.pagination = { pageIndex: 0, pageSize: p.pageSize };
-    return out;
+    p = JSON.parse(json);
   } catch {
     return undefined;
   }
+  if (!isRecord(p)) return undefined;
+  const out: Partial<GridState> = {};
+  if (Array.isArray(p.sorting) && p.sorting.every((s) => isRecord(s) && typeof s.id === "string" && typeof s.desc === "boolean")) {
+    out.sorting = p.sorting as GridState["sorting"];
+  }
+  if (Array.isArray(p.columnFilters) && p.columnFilters.every((f) => isRecord(f) && typeof f.id === "string" && "value" in f)) {
+    out.columnFilters = p.columnFilters as GridState["columnFilters"];
+  }
+  if (typeof p.globalFilter === "string") out.globalFilter = p.globalFilter;
+  const visibility = recordOf(p.columnVisibility, isBoolean);
+  if (visibility) out.columnVisibility = visibility;
+  if (isStringArray(p.columnOrder)) out.columnOrder = p.columnOrder;
+  const sizing = recordOf(p.columnSizing, isWidth);
+  if (sizing) out.columnSizing = sizing;
+  const pin = p.columnPinning;
+  if (isRecord(pin) && (pin.start === undefined || isStringArray(pin.start)) && (pin.end === undefined || isStringArray(pin.end))) {
+    out.columnPinning = { start: pin.start ?? [], end: pin.end ?? [] };
+  }
+  if (typeof p.pageSize === "number" && Number.isInteger(p.pageSize) && p.pageSize > 0) out.pagination = { pageIndex: 0, pageSize: p.pageSize };
+  return out;
 }
 
 /**
