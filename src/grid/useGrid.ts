@@ -105,6 +105,25 @@ export function useGrid<T extends RowData>(props: DataGridProps<T>, apiRef?: Ref
     return computeFlexSizes(viewport.width, visible, state.columnSizing);
   }, [hasFlex, flexLeaves, viewport.width, state.columnVisibility, state.columnSizing]);
 
+  // The drag handle and checkbox columns always lead the start edge, also when `rowDrag` / `selection` are switched on
+  // after mount or `state.columnPinning` is controlled without them; stored pinning only holds the user's own columns.
+  const columnPinning = useMemo(() => {
+    const synthetic = [...(rowDrag ? [DRAG_COLUMN_ID] : []), ...(selection ? [SELECT_COLUMN_ID] : [])];
+    const own = (state.columnPinning.start ?? []).filter((id) => id !== DRAG_COLUMN_ID && id !== SELECT_COLUMN_ID);
+    return { ...state.columnPinning, start: [...synthetic, ...own] };
+  }, [rowDrag, selection, state.columnPinning]);
+  const tableState = { ...state, columnPinning, ...(flexSizes ? { columnSizing: { ...flexSizes, ...state.columnSizing } } : null) };
+
+  // a selection the user can no longer see or change must not linger in state, getSelectedRowIds() or exports
+  const selectionMode = selection ?? null;
+  const prevSelectionMode = useRef(selectionMode);
+  useEffect(() => {
+    if (prevSelectionMode.current === selectionMode) return;
+    prevSelectionMode.current = selectionMode;
+    const selected = Object.values(stateRef.current.rowSelection).filter(Boolean).length;
+    if ((!selectionMode && selected > 0) || (selectionMode === "single" && selected > 1)) commit({ rowSelection: {} });
+  }, [selectionMode, commit]);
+
   const table = useTable({
     features: gridFeatures,
     columns,
@@ -113,7 +132,7 @@ export function useGrid<T extends RowData>(props: DataGridProps<T>, apiRef?: Ref
     columnResizeMode: "onChange",
     columnResizeDirection: dir,
     sortDescFirst: false, // AG Grid behaviour: first click is always ascending
-    state: flexSizes ? { ...state, columnSizing: { ...flexSizes, ...state.columnSizing } } : state,
+    state: tableState,
     onSortingChange: slice("sorting"),
     onColumnPinningChange: slice("columnPinning"),
     onColumnSizingChange: slice("columnSizing"),
