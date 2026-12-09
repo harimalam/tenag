@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { RowData } from "@tanstack/react-table";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
 export function QuickFilter<T extends RowData>({
   table, locale, debounce,
-}: { table: GridTable<T>; locale: GridLocale; debounce: number }) {
+}: { table: GridTable<T>; locale: ResolvedGridLocale; debounce: number }) {
   const external = (table.state.globalFilter as string | undefined) ?? "";
   const [value, setValue] = useState(external);
   const sent = useRef(external); // see FilterRow: ignore our own echo, follow outside changes

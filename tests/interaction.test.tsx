@@ -146,3 +146,14 @@ describe("cell extras", () => {
     expect(container.querySelector(".tenag__cell--flash")?.textContent).toBe("Zoe");
   });
 });
+
+describe("cell ids", () => {
+  it("stay unique when row and column ids contain separators", () => {
+    type R = { id: string; c: string; "b-c": string };
+    const cols: GridColumnDef<R>[] = [{ accessorKey: "c", header: "C", size: 60 }, { accessorKey: "b-c", header: "BC", size: 60 }];
+    const { container } = render(<DataGrid data={[{ id: "a-b", c: "1", "b-c": "2" }, { id: "a", c: "3", "b-c": "4" }]} columns={cols} getRowId={(r) => r.id} />);
+    const ids = [...container.querySelectorAll('[role="gridcell"]')].map((c) => c.id);
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
+  });
+});

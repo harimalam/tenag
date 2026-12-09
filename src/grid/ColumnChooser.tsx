@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { RowData } from "@tanstack/react-table";
-import type { GridLocale } from "./locale";
+import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
-export function ColumnChooser<T extends RowData>({ table, locale }: { table: GridTable<T>; locale: GridLocale }) {
+export function ColumnChooser<T extends RowData>({ table, locale }: { table: GridTable<T>; locale: ResolvedGridLocale }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 

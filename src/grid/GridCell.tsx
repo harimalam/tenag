@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Cell, RowData } from "@tanstack/react-table";
-import { useGridCtx } from "./context";
+import { useGridCtx, useGridLocale } from "./context";
 import { CellEditor } from "./Editor";
 import { aggregate, getMeta } from "./filters";
 import type { GridFeatures } from "./features";
@@ -23,6 +23,7 @@ export function GridCell<T extends RowData>({
   skeleton?: boolean;
 }) {
   const g = useGridCtx();
+  const locale = useGridLocale();
   const ref = { rowId: cell.row.id, colId: cell.column.id };
   const value = cell.getValue();
   const meta = getMeta(cell.column.columnDef);
@@ -61,7 +62,7 @@ export function GridCell<T extends RowData>({
             type="button"
             className="tenag__chevron"
             tabIndex={-1}
-            aria-label={row.getIsExpanded() ? "Collapse group" : "Expand group"}
+            aria-label={row.getIsExpanded() ? locale.collapseGroup : locale.expandGroup}
             aria-expanded={row.getIsExpanded()}
             onClick={(e) => { e.stopPropagation(); row.toggleExpanded(); }}
           >
@@ -75,7 +76,7 @@ export function GridCell<T extends RowData>({
       content = null;
     } else {
       const v = aggregate(meta.aggregation, cell.row.getLeafRows().map((r) => r.getValue(cell.column.id)));
-      content = v === undefined ? null : <span className="tenag__agg">{Number.isInteger(v) ? v : v.toFixed(2)}</span>;
+      content = v === undefined ? null : <span className="tenag__agg">{locale.formatNumber(v)}</span>;
     }
   } else if (isEditing && g) {
     content = (
@@ -113,7 +114,7 @@ export function GridCell<T extends RowData>({
       content = (
         <span className="tenag__group" style={{ paddingInlineStart: indent }}>
           {row.getCanExpand() ? (
-            <button type="button" className="tenag__chevron" tabIndex={-1} aria-label={row.getIsExpanded() ? "Collapse row" : "Expand row"} aria-expanded={row.getIsExpanded()} onClick={(e) => { e.stopPropagation(); row.toggleExpanded(); }}>
+            <button type="button" className="tenag__chevron" tabIndex={-1} aria-label={row.getIsExpanded() ? locale.collapseRow : locale.expandRow} aria-expanded={row.getIsExpanded()} onClick={(e) => { e.stopPropagation(); row.toggleExpanded(); }}>
               {row.getIsExpanded() ? "▾" : "▸"}
             </button>
           ) : <span className="tenag__chevron" aria-hidden />}

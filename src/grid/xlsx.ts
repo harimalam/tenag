@@ -3,7 +3,13 @@
  * An .xlsx is a zip; entries are stored uncompressed, which every spreadsheet app accepts.
  */
 
+import { excelSerial, hasTimeOfDay } from "./dates";
+
 const enc = new TextEncoder();
+
+/** Positions in styles.xml `cellXfs`: built-in number format 14 (short date) and 22 (date and time). */
+const STYLE_DATE = 2;
+const STYLE_DATE_TIME = 3;
 
 let crcTable: Uint32Array | undefined;
 function crc32(data: Uint8Array): number {
@@ -51,14 +57,25 @@ function colName(i: number): string {
   return s;
 }
 
-/** Excel stores dates as days since 1899-12-30. */
-const serial = (d: Date) => d.getTime() / 86400000 + 25569;
 
 export interface XlsxOptions { sheetName?: string }
 
+const DEFAULT_SHEET = "Sheet1";
+const MAX_SHEET_NAME = 31;
+
+/**
+ * Excel refuses (and "repairs") a workbook whose sheet name has any of : \ / ? * [ ], starts or ends with an
+ * apostrophe, is longer than 31 characters, is empty, or is the reserved "History".
+ */
+export function sheetNameFor(name: string): string {
+  const clean = name.replace(/[:\\/?*[\]]/g, "_").slice(0, MAX_SHEET_NAME).replace(/^[\s']+|[\s']+$/g, "");
+  if (clean === "") return DEFAULT_SHEET;
+  return clean.toLowerCase() === "history" ? `${clean}_` : clean;
+}
+
 /** Build an .xlsx file. `rows[0]` is treated as the header when `header` is true. */
 export function buildXlsx(rows: unknown[][], opts: XlsxOptions & { header?: boolean } = {}): Uint8Array {
-  const { sheetName = "Sheet1", header = true } = opts;
+  const { sheetName = DEFAULT_SHEET, header = true } = opts;
   const widths: number[] = [];
   const sheetRows = rows.map((row, r) => {
     const cells = row.map((v, c) => {
@@ -69,7 +86,7 @@ export function buildXlsx(rows: unknown[][], opts: XlsxOptions & { header?: bool
       if (v == null || v === "") return `<c r="${ref}"${isHeader ? ' s="1"' : ""}/>`;
       if (typeof v === "number" && Number.isFinite(v)) return `<c r="${ref}"><v>${v}</v></c>`;
       if (typeof v === "boolean") return `<c r="${ref}" t="b"><v>${v ? 1 : 0}</v></c>`;
-      if (v instanceof Date && !Number.isNaN(v.getTime())) return `<c r="${ref}" s="2"><v>${serial(v)}</v></c>`;
+      if (v instanceof Date && !Number.isNaN(v.getTime())) return `<c r="${ref}" s="${hasTimeOfDay(v) ? STYLE_DATE_TIME : STYLE_DATE}"><v>${excelSerial(v)}</v></c>`;
       return `<c r="${ref}" t="inlineStr"${isHeader ? ' s="1"' : ""}><is><t xml:space="preserve">${esc(typeof v === "object" ? JSON.stringify(v) : String(v))}</t></is></c>`;
     });
     return `<row r="${r + 1}">${cells.join("")}</row>`;
@@ -80,9 +97,9 @@ export function buildXlsx(rows: unknown[][], opts: XlsxOptions & { header?: bool
   return zip([
     { name: "[Content_Types].xml", data: xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>') },
     { name: "_rels/.rels", data: xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
-    { name: "xl/workbook.xml", data: xml(`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${esc(sheetName.slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
+    { name: "xl/workbook.xml", data: xml(`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${esc(sheetNameFor(sheetName))}" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
     { name: "xl/_rels/workbook.xml.rels", data: xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>') },
-    { name: "xl/styles.xml", data: xml('<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>') },
+    { name: "xl/styles.xml", data: xml('<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="22" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>') },
     { name: "xl/worksheets/sheet1.xml", data: xml(`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${sheetRows.join("")}</sheetData></worksheet>`) },
   ]);
 }

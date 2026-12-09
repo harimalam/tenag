@@ -13,10 +13,15 @@ Peer dependencies: `react` and `react-dom` 18.3+ or 19. `@tanstack/react-query` 
 
 ## Add the styles
 
-Import the stylesheet once, globally. All rules live in `@layer tenag`, so your own CSS and Tailwind utilities win without `!important`.
+Import the stylesheet once, globally. All rules live in `@layer tenag`, so your own CSS wins without `!important`. With Tailwind v4, declare the layer order first so its utilities win too (see [Theming](theming.md#tailwind)):
 
 ```css
 /* app/globals.css */
+@import "tenag-grid/styles.css";
+
+/* with Tailwind v4 instead: */
+@layer theme, base, tenag, components, utilities;
+@import "tailwindcss";
 @import "tenag-grid/styles.css";
 ```
 

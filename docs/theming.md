@@ -50,7 +50,21 @@ Add the class `dark` or the attribute `data-theme="dark"` on any ancestor:
 
 ## Tailwind
 
-Because the styles are in `@layer tenag`, Tailwind utilities passed through `className` or `classNames` override them without `!important`. Point tokens at your Tailwind theme:
+The styles are in `@layer tenag`. Cascade layers rank by the order in which they are first declared, and unlayered CSS beats every layer:
+
+- **Tailwind v4** puts utilities in `@layer utilities`, declared when you import `tailwindcss`. Declare `tenag` before `utilities` so utilities passed through `className` or `classNames` override the grid without `!important`. Without this line, importing `tenag-grid/styles.css` after Tailwind makes the grid's rules win over your utilities.
+
+  ```css
+  /* app/globals.css */
+  @layer theme, base, tenag, components, utilities;
+  @import "tailwindcss";
+  @import "tenag-grid/styles.css";
+  ```
+
+- **Tailwind v3** utilities are not in a cascade layer, so they always win.
+- Your own unlayered CSS always wins.
+
+Point tokens at your Tailwind theme:
 
 ```css
 :root { --tenag-color-primary: var(--color-indigo-600); }
@@ -77,7 +91,16 @@ import { defaultLocale } from "tenag-grid";
 <DataGrid locale={{ noRows: "Aucune ligne", quickFilter: "Rechercher…", exportCsv: "Exporter en CSV" }} ... />
 ```
 
-`defaultLocale` lists every key (`GridLocale`). Translations are a great first contribution.
+`defaultLocale` lists every key (`GridLocale`), including the screen-reader labels (checkboxes, drag handles, expand buttons, pager, advanced filter fields) and the number editor's error. Keys added after 0.1 are optional in `GridLocale`, so a full translation written for an older version still compiles and the newer keys fall back to English; `ResolvedGridLocale` is the type with every key required. `advOperators` maps advanced-filter operators to names; operators you leave out stay in English. Translations are a great first contribution.
+
+Numbers in totals, group rows, the status bar, the pager and charts go through `locale.formatNumber` (default: `en-US`, up to two decimals). For example, Indian digit grouping:
+
+```tsx
+const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+<DataGrid locale={{ formatNumber: (n) => inr.format(n) }} ... />
+```
+
+A column's `meta.totalFormat` still wins for its own total.
 
 ## Overlays and messages
 

@@ -1,4 +1,5 @@
 import type { Row, RowData } from "@tanstack/react-table";
+import { formatDateText } from "./dates";
 import type { GridFeatures } from "./features";
 
 export interface CsvOptions {
@@ -21,7 +22,7 @@ interface CsvTable<T extends RowData> {
 }
 
 export function csvEscape(value: unknown, sep: string, sanitize: boolean): string {
-  let s = value == null ? "" : value instanceof Date ? value.toISOString() : typeof value === "object" ? JSON.stringify(value) : String(value);
+  let s = value == null ? "" : value instanceof Date ? formatDateText(value) : typeof value === "object" ? JSON.stringify(value) : String(value);
   if (sanitize && typeof value === "string" && /^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s))) s = `'${s}`;
   return s.includes(sep) || /["\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

@@ -75,6 +75,24 @@ describe("state persistence", () => {
     expect(parseState(null)).toBeUndefined();
   });
 
+  it("drops slices whose entries do not fit, keeping the rest", () => {
+    const restored = parseState(JSON.stringify({
+      sorting: [1, "name"],
+      columnFilters: [{ value: "x" }],
+      columnVisibility: { note: "no" },
+      columnOrder: ["a", 2],
+      columnSizing: { name: "wide", age: -5 },
+      columnPinning: { start: "name" },
+      pageSize: -10,
+      globalFilter: "ok",
+    }))!;
+    expect(restored).toEqual({ globalFilter: "ok" });
+    expect(parseState("[]")).toBeUndefined();
+    expect(parseState(JSON.stringify({ columnPinning: { start: ["name"] }, columnSizing: { name: 180 } }))).toEqual({
+      columnPinning: { start: ["name"], end: [] }, columnSizing: { name: 180 },
+    });
+  });
+
   it("restores into the grid and saves changes", async () => {
     const store = new Map<string, string>([["g", JSON.stringify({ sorting: [{ id: "name", desc: true }], columnVisibility: { note: false } })]]);
     const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } as unknown as Storage;

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import type { Column, Row, RowData } from "@tanstack/react-table";
 import type { Virtualizer } from "@tanstack/react-virtual";
 import type { GridFeatures } from "./features";
+import { formatDateText } from "./dates";
+import { emptyCellValue, parseCellText } from "./edit";
 import { getMeta } from "./filters";
 import { fillRect, fillValues, parseTsv, rectOf, toTsv, type Rect } from "./range";
 
@@ -12,6 +14,12 @@ export type EditSource = "edit" | "paste" | "fill" | "undo" | "redo";
 export interface CellEditEvent<T> {
   rowId: string;
   columnId: string;
+  /**
+   * The column's `accessorKey`, possibly a dotted path ("address.city"); undefined for `accessorFn` columns.
+   * Write the value here, not to `columnId`: TanStack turns "address.city" into the id "address_city", and a column
+   * with its own `id` is not named after a field at all. `applyCellEdit(row, edit)` does this for you.
+   */
+  field?: string;
   oldValue: unknown;
   newValue: unknown;
   row: T;
@@ -24,6 +32,8 @@ type AnyRow<T extends RowData> = Row<GridFeatures, T>;
 type AnyCol<T extends RowData> = Column<GridFeatures, T, unknown>;
 
 const isSynthetic = (id: string) => id.startsWith("__");
+/** Escape every character outside [A-Za-z0-9] as `_<hex>_`, so different ids never collapse into the same DOM id. */
+const domSafe = (s: string) => s.replace(/[^a-zA-Z0-9]/g, (c) => `_${c.charCodeAt(0).toString(16)}_`);
 const same = (a: CellRef | null, b: CellRef | null) => !!a && !!b && a.rowId === b.rowId && a.colId === b.colId;
 
 export interface Interaction<T extends RowData> {
@@ -88,7 +98,7 @@ export function useGridInteraction<T extends RowData>(opts: {
 
   const navCols = () => live.current.table.getVisibleLeafColumns().filter((c) => !isSynthetic(c.id));
   const cellDomId = useCallback(
-    (ref: CellRef) => `${gridId}-${ref.rowId}-${ref.colId}`.replace(/[^a-zA-Z0-9_-]/g, "_"),
+    (ref: CellRef) => [gridId, ref.rowId, ref.colId].map(domSafe).join("-"),
     [gridId],
   );
 
@@ -119,7 +129,9 @@ export function useGridInteraction<T extends RowData>(opts: {
     const row = live.current.table.getRow(ref.rowId);
     const oldValue = (row as unknown as { getValue(id: string): unknown }).getValue(ref.colId);
     if (Object.is(oldValue, value)) return false;
-    const ev: CellEditEvent<T> = { rowId: ref.rowId, columnId: ref.colId, oldValue, newValue: value, row: row.original, source, group };
+    const accessorKey = (live.current.table.getColumn(ref.colId)?.columnDef as { accessorKey?: unknown } | undefined)?.accessorKey;
+    const field = typeof accessorKey === "string" || typeof accessorKey === "number" ? String(accessorKey) : undefined;
+    const ev: CellEditEvent<T> = { rowId: ref.rowId, columnId: ref.colId, field, oldValue, newValue: value, row: row.original, source, group };
     history.current.undo.push(ev);
     history.current.redo = [];
     emit(ev);
@@ -182,20 +194,13 @@ export function useGridInteraction<T extends RowData>(opts: {
 
   const cellText = (ref: CellRef) => {
     const v = (live.current.table.getRow(ref.rowId) as unknown as { getValue(id: string): unknown }).getValue(ref.colId);
-    return v == null ? "" : v instanceof Date ? v.toISOString() : String(v);
+    return v == null ? "" : v instanceof Date ? formatDateText(v) : String(v);
   };
 
   const paste = async (ref: CellRef) => {
     if (!canEdit(ref) || !navigator.clipboard?.readText) return;
-    const text = await navigator.clipboard.readText();
-    const col = live.current.table.getColumn(ref.colId)!;
-    const meta = getMeta(col.columnDef);
-    const row = live.current.table.getRow(ref.rowId);
-    let value: unknown = text;
-    if (meta.editor === "number") value = text.trim() === "" ? null : Number(text);
-    if (meta.editor === "checkbox") value = /^(true|1|yes)$/i.test(text.trim());
-    if (meta.validate?.(value, row.original)) return;
-    commit(ref, value, "paste");
+    const parsed = coerce(ref, await navigator.clipboard.readText());
+    if (parsed.ok) commit(ref, parsed.value, "paste");
   };
 
   const groupRow = (rowId: string) => {
@@ -251,15 +256,13 @@ export function useGridInteraction<T extends RowData>(opts: {
   };
   const rawValue = (ref: CellRef) => (live.current.table.getRow(ref.rowId) as unknown as { getValue(id: string): unknown }).getValue(ref.colId);
 
-  /** Convert clipboard text to the column's value type; undefined when it fails validation. */
-  const coerce = (ref: CellRef, text: string): { ok: boolean; value: unknown } => {
-    const col = live.current.table.getColumn(ref.colId)!;
-    const meta = getMeta(col.columnDef);
-    const row = live.current.table.getRow(ref.rowId);
-    let value: unknown = text;
-    if (meta.editor === "number") value = text.trim() === "" ? null : Number(text);
-    if (meta.editor === "checkbox") value = /^(true|1|yes)$/i.test(text.trim());
-    return { ok: !meta.validate?.(value, row.original), value };
+  const metaOf = (ref: CellRef) => getMeta(live.current.table.getColumn(ref.colId)!.columnDef);
+  const coerce = (ref: CellRef, text: string) => parseCellText(metaOf(ref), text, live.current.table.getRow(ref.rowId).original);
+  /** Delete / Backspace: clear the cell unless its `validate` refuses an empty value. */
+  const clearCell = (ref: CellRef, group?: number) => {
+    const meta = metaOf(ref);
+    const value = emptyCellValue(meta);
+    if (!meta.validate?.(value, live.current.table.getRow(ref.rowId).original)) commit(ref, value, "edit", group);
   };
 
   const applyMatrix = (cells: CellRef[][], values: (r: number, c: number) => unknown, source: EditSource) => {
@@ -299,7 +302,7 @@ export function useGridInteraction<T extends RowData>(opts: {
     if (!rect) return false;
     const group = ++groupSeq.current;
     for (const row of cellsOf(rect)) for (const ref of row) {
-      if (canEdit(ref)) commit(ref, getMeta(live.current.table.getColumn(ref.colId)!.columnDef).editor === "number" ? null : "", "edit", group);
+      if (canEdit(ref)) clearCell(ref, group);
     }
     return true;
   };
@@ -424,7 +427,7 @@ export function useGridInteraction<T extends RowData>(opts: {
         return;
       case "Delete":
       case "Backspace":
-        if (focus && canEdit(focus)) { stop(); commit(focus, getMeta(live.current.table.getColumn(focus.colId)!.columnDef).editor === "number" ? null : ""); }
+        if (focus && canEdit(focus)) { stop(); clearCell(focus); }
         return;
     }
     if (mod && focus) {

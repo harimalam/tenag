@@ -3,6 +3,7 @@
 import { createContext, useContext, type HTMLAttributes } from "react";
 import type { RowData } from "@tanstack/react-table";
 import type { GridColumnDef } from "./types";
+import { useGridLocale } from "./context";
 
 export const DRAG_COLUMN_ID = "__drag";
 
@@ -17,11 +18,14 @@ export function createDragColumn<T extends RowData>(): GridColumnDef<T> {
     enableSorting: false,
     enableResizing: false,
     enableHiding: false,
-    header: () => <span className="tenag__sr">Row drag handle</span>,
+    header: function DragHeader() {
+      return <span className="tenag__sr">{useGridLocale().dragHandleColumn}</span>;
+    },
     cell: function DragCell() {
       const handle = useContext(RowDragContext);
+      const locale = useGridLocale();
       return (
-        <span {...handle} className={`tenag__grip tenag__grip--row ${handle?.className ?? ""}`} aria-label="Drag to reorder row">
+        <span {...handle} className={`tenag__grip tenag__grip--row ${handle?.className ?? ""}`} aria-label={locale.dragRow}>
           ⠿
         </span>
       );

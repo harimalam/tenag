@@ -1,5 +1,6 @@
 import type { RowData } from "@tanstack/react-table";
 import type { GridColumnDef } from "./types";
+import { dayKey } from "./dates";
 
 export type FilterType = "text" | "number" | "date" | "boolean" | "set";
 
@@ -68,11 +69,6 @@ export function matchNumber(value: unknown, expr: string): boolean {
   if ((m = q.match(/^(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)$/))) return n >= Number(m[1]) && n <= Number(m[2]);
   return true; // incomplete expression while typing: don't hide everything
 }
-
-const dayKey = (v: unknown) => {
-  const d = v instanceof Date ? v : new Date(v as string | number);
-  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
-};
 
 type AnyFilterFn = ((row: { getValue: (id: string) => unknown }, id: string, value: string) => boolean) & {
   autoRemove?: (v: unknown) => boolean;

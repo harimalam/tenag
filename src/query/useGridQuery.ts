@@ -5,7 +5,8 @@ import {
   keepPreviousData, useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient, type QueryKey,
 } from "@tanstack/react-query";
 import type { CellEditEvent, GridState } from "../grid/types";
-import { applyTransaction, type RowTransaction } from "./transactions";
+import { applyCellEdit } from "../grid/edit";
+import { applyTransaction, updateCachedRow, type RowTransaction } from "./transactions";
 
 export type ServerState = Pick<GridState, "sorting" | "columnFilters" | "globalFilter" | "pagination">;
 export interface PageResult<T> { rows: T[]; rowCount: number }
@@ -121,30 +122,56 @@ export interface UseOptimisticCellEditOptions<T> {
   getRowId: (row: T) => string;
   /** Persist the edit. Reject to roll back. */
   mutationFn: (edit: CellEditEvent<T>) => Promise<unknown>;
+  /**
+   * Build the updated row for the cache. Default: `applyCellEdit`, which writes `edit.newValue` at the column's
+   * `accessorKey`. Needed for `accessorFn` columns; without it their edits are saved but not shown until the refetch.
+   */
+  applyEdit?: (row: T, edit: CellEditEvent<T>) => T;
   /** Refetch after settle. Default true. */
   invalidate?: boolean;
 }
 
 /**
  * Returns an `onCellEdit` handler that updates the cache immediately, then saves.
- * On failure the cache is rolled back to its previous snapshot.
+ * If the save fails, only that cell goes back to its old value (other edits made meanwhile stay).
  */
 export function useOptimisticCellEdit<T>(opts: UseOptimisticCellEditOptions<T>) {
-  const { queryKey, getRowId, mutationFn, invalidate = true } = opts;
+  const { queryKey, getRowId, mutationFn, applyEdit, invalidate = true } = opts;
   const client = useQueryClient();
+  const warned = useRef(new Set<string>());
+  const canPatch = (edit: CellEditEvent<T>) => !!applyEdit || !!edit.field;
+  const patch = (edit: CellEditEvent<T>, value: unknown, unlessReplaced = false) => {
+    const next = { ...edit, newValue: value };
+    updateCachedRow<T>(client, queryKey, edit.rowId, getRowId, (row) => {
+      // a later edit of the same cell already replaced the failed value: keep that one
+      if (unlessReplaced && !Object.is(readField(row, edit.field), edit.newValue)) return row;
+      return applyEdit ? applyEdit(row, next) : applyCellEdit(row, next);
+    });
+  };
   const mutation = useMutation({
     mutationFn,
     onMutate: async (edit: CellEditEvent<T>) => {
       await client.cancelQueries({ queryKey });
-      const snapshot = client.getQueriesData({ queryKey });
-      const patched = { ...edit.row, [edit.columnId]: edit.newValue } as T;
-      applyTransaction<T>(client, queryKey, { update: [patched as never] }, getRowId);
-      return { snapshot };
+      if (canPatch(edit)) patch(edit, edit.newValue);
+      else if (!warned.current.has(edit.columnId)) {
+        // once per column: a paste or fill sends one edit per cell
+        warned.current.add(edit.columnId);
+        console.warn(`[tenag] useOptimisticCellEdit: column "${edit.columnId}" has no accessorKey; pass applyEdit to show its edits before the save completes.`);
+      }
     },
-    onError: (_e, _v, ctx) => ctx?.snapshot.forEach(([key, data]) => client.setQueryData(key, data)),
+    onError: (_e, edit) => {
+      // with a custom applyEdit the field cannot be read back, so the old value is restored as is
+      if (canPatch(edit)) patch(edit, edit.oldValue, !applyEdit);
+    },
     onSettled: () => (invalidate ? client.invalidateQueries({ queryKey }) : undefined),
   });
   return { onCellEdit: (edit: CellEditEvent<T>) => mutation.mutate(edit), mutation };
+}
+
+/** Value at a dotted `accessorKey` path. */
+function readField(row: unknown, field: string | undefined): unknown {
+  if (!field) return undefined;
+  return field.split(".").reduce<unknown>((v, k) => (v !== null && typeof v === "object" ? (v as Record<string, unknown>)[k] : undefined), row);
 }
 
 export interface BlockRequest {
@@ -200,8 +227,10 @@ export function useGridBlockQuery<T>(opts: UseGridBlockQueryOptions<T>) {
     setWanted((prev) => (prev.length === next.length && prev.every((b, i) => b === next[i]) ? prev : next));
   }, [blockSize]);
 
+  // block 0 always loads: it carries rowCount
+  const blockIds = useMemo(() => [...new Set([0, ...wanted])], [wanted]);
   const blocks = useQueries({
-    queries: [...new Set([0, ...wanted])].map((b) => ({
+    queries: blockIds.map((b) => ({
       queryKey: [...queryKey, "block", req, blockSize, b],
       queryFn: ({ signal }: { signal: AbortSignal }) => queryFn({ ...req, startRow: b * blockSize, endRow: (b + 1) * blockSize, signal }),
       staleTime,
@@ -209,12 +238,13 @@ export function useGridBlockQuery<T>(opts: UseGridBlockQueryOptions<T>) {
   });
   const first = blocks[0]?.data;
   const rowCount = first?.rowCount ?? 0;
-  const loadedKey = blocks.map((b) => b.dataUpdatedAt).join(",");
+  // which block sits at which index, and when each one last loaded: timestamps alone repeat (same millisecond)
+  const loadedKey = blocks.map((b, i) => `${blockIds[i]}@${b.dataUpdatedAt}`).join(",");
 
   const data = useMemo(() => {
     const out = new Array<T>(rowCount);
     const loaded = new Map<number, T[]>();
-    for (const [i, id] of [...new Set([0, ...wanted])].entries()) {
+    for (const [i, id] of blockIds.entries()) {
       const rows = blocks[i]?.data?.rows;
       if (rows) loaded.set(id, rows);
     }
@@ -223,7 +253,7 @@ export function useGridBlockQuery<T>(opts: UseGridBlockQueryOptions<T>) {
       out[i] = row ?? ({ [PLACEHOLDER]: true } as unknown as T);
     }
     return out;
-  }, [rowCount, loadedKey, blockSize]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rowCount, loadedKey, blockSize]); // eslint-disable-line react-hooks/exhaustive-deps -- loadedKey stands for blocks and blockIds
 
   return {
     blocks,

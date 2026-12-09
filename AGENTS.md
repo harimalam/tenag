@@ -42,7 +42,7 @@ Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf
 
 ## Rules that avoid bugs
 
-- **Immutable data:** the grid never writes to `data`. In `onCellEdit` copy and replace the row in your state (or call your API). Apply `edit.newValue` to `edit.columnId` of the row with id `edit.rowId`. Undo/redo and paste/fill also arrive through `onCellEdit` (check `edit.source`; edits with the same `edit.group` came from one paste/fill).
+- **Immutable data:** the grid never writes to `data`. In `onCellEdit` copy and replace the row in your state (or call your API). Apply `edit.newValue` at `edit.field` (the column's `accessorKey`, possibly nested) of the row with id `edit.rowId`: `applyCellEdit(row, edit)` does it. Never write to `row[edit.columnId]`: `accessorKey: "a.b"` has the id `a_b`. Undo/redo and paste/fill also arrive through `onCellEdit` (check `edit.source`; edits with the same `edit.group` came from one paste/fill). Pasted text the column's editor would refuse (not a decimal number, not an ISO `YYYY-MM-DD` day, a checkbox word other than true/yes/1/false/no/0, a value `validate` rejects) is skipped without an edit, and so is Delete when `validate` rejects the empty value.
 - **Controlled state is optional:** use `initialState` for defaults (re-applies when it changes), `state` + `onStateChange` to control slices (slices you omit stay internal). Do not pass `state={{}}` expecting to reset: call `ref.current.resetState()`.
 - **`serverSide` is exclusive:** with `serverSide`, the grid does not sort/filter/page locally; your fetch function must apply `sorting`, `columnFilters`, `globalFilter`, `pagination`. `rowCount` is the server total. The `tenag-grid/query` hooks wire all of this; prefer them.
 - **Ref API:** `const ref = useRef<GridApi>(null); <DataGrid ref={ref} .../>`. Methods: `scrollToRow`, `getState`, `setState`, `resetState`, `getSelectedRowIds`, `selectAll`, `pinRow`, `clearFilters`, `autoSizeColumns`, `getCsv`, `exportCsv`, `getXlsx`, `exportXlsx`, `focusCell`, `startEditing`, `stopEditing`, `undo`, `redo`, `expandAll`, `collapseAll`.
@@ -50,7 +50,7 @@ Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf
 - **`rowDrag`** is disabled while sorting or filters are active; reorder your own array in `onRowReorder`.
 - **Cell/column renderers** use TanStack's `cell: ({ getValue, row }) => ...`. `row.original` is your data object.
 - **Column ids:** `accessorKey` doubles as the column id. For `accessorFn` columns you must set `id`.
-- **Tailwind:** styles are in `@layer tenag`, so Tailwind utilities passed through `className` / `classNames` override them. Do not use `!important`.
+- **Tailwind:** styles are in `@layer tenag`. With Tailwind v4, put `@layer theme, base, tenag, components, utilities;` before `@import "tailwindcss"` in the global CSS, or the grid's rules beat utilities passed through `className` / `classNames`. Tailwind v3 utilities always win. Do not use `!important`.
 - **Do not wrap the grid in an element with `overflow: hidden` and no height**; give the grid its own `height`.
 - **Imports:** `import { DataGrid } from "tenag-grid"`; hooks from `"tenag-grid/query"`; theme from `"tenag-grid/theme"`. There is no default export.
 - **Types:** `GridColumnDef<Row>`, `DataGridProps<Row>`, `GridApi`, `GridState`, `CellEditEvent<Row>`, `GridLocale`.

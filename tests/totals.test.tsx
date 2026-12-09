@@ -46,3 +46,34 @@ describe("totals footer", () => {
     expect(res.violations.map((v) => v.id)).toEqual([]);
   });
 });
+
+describe("number format", () => {
+  type O = { id: string; region: string; amount: number };
+  const rows: O[] = [{ id: "1", region: "West", amount: 150000 }, { id: "2", region: "West", amount: 100000 }];
+  const cols: GridColumnDef<O>[] = [
+    { accessorKey: "region", header: "Region", size: 120 },
+    { accessorKey: "amount", header: "Amount", size: 120, meta: { total: "sum", aggregation: "sum" } },
+  ];
+  const lakh = new Intl.NumberFormat("en-IN");
+  const locale = { formatNumber: (n: number) => lakh.format(n) };
+
+  it("comes from locale.formatNumber in totals and group rows", () => {
+    const { container } = render(<DataGrid data={rows} columns={cols} getRowId={(r) => r.id} totals groupBy={["region"]} locale={locale} />);
+    expect(container.querySelector(".tenag__row--total")!.textContent).toContain("2,50,000");
+    expect(container.querySelector(".tenag__agg")!.textContent).toBe("2,50,000");
+  });
+
+  it("comes from locale.formatNumber in the status bar and pager", () => {
+    const { container } = render(<DataGrid data={rows} columns={cols} getRowId={(r) => r.id} serverSide rowCount={123456} statusBar pagination locale={locale} />);
+    expect(container.querySelector(".tenag__status")!.textContent).toContain("1,23,456");
+    expect(container.querySelector(".tenag__pager-range")!.textContent).toContain("1,23,456");
+  });
+});
+
+describe("status bar", () => {
+  it("shows the rowCount given in its options", () => {
+    type O = { id: string };
+    const { container } = render(<DataGrid<O> data={[{ id: "1" }]} columns={[{ accessorKey: "id", header: "Id", size: 80 }]} getRowId={(r) => r.id} statusBar={{ rowCount: 40 }} />);
+    expect(container.querySelector(".tenag__status")!.textContent).toContain("of 40");
+  });
+});

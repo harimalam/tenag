@@ -1,4 +1,11 @@
-/** All user-visible strings. Override any subset with the `locale` prop. */
+import { OP_LABEL, type AdvOp } from "./advanced";
+
+/**
+ * All user-visible strings. Override any subset with the `locale` prop.
+ *
+ * Keys added after 0.1 are optional, so a full translation written against an older version still type-checks;
+ * missing ones fall back to `defaultLocale`.
+ */
 export interface GridLocale {
   loading: string;
   noRows: string;
@@ -71,9 +78,36 @@ export interface GridLocale {
   next: string;
   last: string;
   exportCsv: string;
+  // Added in 0.2; optional so existing translations keep compiling.
+  /** Screen-reader name of the checkbox column header in single selection mode. */
+  selectColumn?: string;
+  /** Screen-reader name of the row-drag handle column header. */
+  dragHandleColumn?: string;
+  expandGroup?: string;
+  collapseGroup?: string;
+  expandRow?: string;
+  collapseRow?: string;
+  pagination?: string;
+  /** Error shown by the number editor. */
+  notANumber?: string;
+  advGroup?: string;
+  advMatch?: string;
+  advColumn?: string;
+  advOperator?: string;
+  advValue?: string;
+  advValueTo?: string;
+  /** Advanced filter operator names. Missing entries fall back to English. */
+  advOperators?: Partial<Record<AdvOp, string>>;
+  /** Formats numbers in totals, group rows, the status bar, the pager and charts. */
+  formatNumber?: (value: number) => string;
 }
 
-export const defaultLocale: GridLocale = {
+/** A locale with every key present: `defaultLocale`, and what the grid uses after merging the `locale` prop into it. */
+export type ResolvedGridLocale = Required<GridLocale>;
+
+const EN_NUMBER = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+export const defaultLocale: ResolvedGridLocale = {
   loading: "Loading…",
   noRows: "No rows to display",
   rowDragBlocked: "Clear sorting and filters to reorder rows",
@@ -145,4 +179,20 @@ export const defaultLocale: GridLocale = {
   next: "Next page",
   last: "Last page",
   exportCsv: "Export CSV",
+  selectColumn: "Select",
+  dragHandleColumn: "Row drag handle",
+  expandGroup: "Expand group",
+  collapseGroup: "Collapse group",
+  expandRow: "Expand row",
+  collapseRow: "Collapse row",
+  pagination: "Pagination",
+  notANumber: "Not a number",
+  advGroup: "Group",
+  advMatch: "Match",
+  advColumn: "Column",
+  advOperator: "Operator",
+  advValue: "Value",
+  advValueTo: "Value to",
+  advOperators: OP_LABEL,
+  formatNumber: (value) => EN_NUMBER.format(value),
 };

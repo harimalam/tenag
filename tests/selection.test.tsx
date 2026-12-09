@@ -47,3 +47,33 @@ describe("row selection", () => {
     expect(onRowClick.mock.calls[0]![0].id).toBe("1");
   });
 });
+
+describe("selection switched after mount", () => {
+  const startRegion = (c: HTMLElement) => c.querySelector(".tenag__body .tenag__row .tenag__region--start");
+
+  it("pins the checkbox column when selection is turned on later", () => {
+    const { container, rerender } = render(<DataGrid data={data} columns={columns} getRowId={(r) => r.id} />);
+    expect(startRegion(container)).toBeNull();
+    rerender(<DataGrid data={data} columns={columns} getRowId={(r) => r.id} selection="multiple" />);
+    expect(startRegion(container)?.querySelector('[aria-label="Select row"]')).toBeTruthy();
+  });
+
+  it("keeps the checkbox column pinned when columnPinning is controlled without it", () => {
+    const { container } = render(
+      <DataGrid data={data} columns={columns} getRowId={(r) => r.id} selection="multiple" state={{ columnPinning: { start: [], end: [] } }} />,
+    );
+    expect(startRegion(container)?.querySelector('[aria-label="Select row"]')).toBeTruthy();
+  });
+
+  it("drops the selection when selection is turned off, and extra rows when it becomes single", () => {
+    const ref = createRef<GridApi>();
+    const grid = (selection?: "single" | "multiple") => <DataGrid ref={ref} data={data} columns={columns} getRowId={(r) => r.id} selection={selection} />;
+    const { rerender } = render(grid("multiple"));
+    act(() => ref.current!.selectAll(true));
+    rerender(grid("single"));
+    expect(ref.current!.getSelectedRowIds()).toEqual([]);
+    fireEvent.click(screen.getAllByLabelText("Select row")[2]!);
+    rerender(grid(undefined));
+    expect(ref.current!.getSelectedRowIds()).toEqual([]);
+  });
+});

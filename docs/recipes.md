@@ -46,7 +46,7 @@ Global CSS (`app/globals.css`): `@import "tenag-grid/styles.css";`
 ```tsx
 "use client";
 import { useState } from "react";
-import { DataGrid, type GridColumnDef } from "tenag-grid";
+import { DataGrid, applyCellEdit, type GridColumnDef } from "tenag-grid";
 
 const columns: GridColumnDef<Row>[] = [
   { accessorKey: "name", header: "Name", meta: { editable: true, validate: (v) => (String(v).trim() ? null : "Required") } },
@@ -59,7 +59,7 @@ export function Editable({ initial }: { initial: Row[] }) {
   return (
     <DataGrid
       data={rows} columns={columns} getRowId={(r) => r.id} height={400}
-      onCellEdit={(e) => setRows((rs) => rs.map((r) => (r.id === e.rowId ? { ...r, [e.columnId]: e.newValue } : r)))}
+      onCellEdit={(e) => setRows((rs) => rs.map((r) => (r.id === e.rowId ? applyCellEdit(r, e) : r)))}
     />
   );
 }
