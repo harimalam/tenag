@@ -8,7 +8,7 @@ import { useGridQuery, useGridInfiniteQuery, useGridBlockQuery, useGridTransacti
 import { ThemeProvider, createTheme, densities } from "tenag-grid/theme";
 ```
 
-Also exported from `tenag-grid`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `buildPivot`, `Chart`, `buildChartData`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState` and the types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
+Also exported from `tenag-grid`: `gridFeatures`, `matchNumber`, `defaultLocale`, `buildCsv`, `csvEscape`, `buildXlsx`, `applyCellEdit`, `buildPivot`, `Chart`, `buildChartData`, `useGridViews`, `useGridStatePersistence`, `serializeState`, `parseState` and the types `FilterType`, `CsvOptions`, `ChartType`, `ChartSeries`, `ChartData`, `PersistedGridState`, `SavedView`, `MenuItem`, `PivotConfig`, `TotalsOptions`, `StatusBarOptions`, `AdvGroup`, `AdvCondition`.
 
 ## `<DataGrid>` props
 
@@ -55,7 +55,7 @@ Required: `data: T[]`, `columns: GridColumnDef<T>[]` (TanStack column defs; `Gri
 - `isPlaceholderRow?: (row) => boolean`, `onVisibleRowsChange?: (first, last) => void` (used by `useGridBlockQuery`).
 
 ### Editing and clipboard
-- `onCellEdit?: (edit: CellEditEvent<T>) => void`. `CellEditEvent = { rowId, columnId, oldValue, newValue, row, source, group? }`; `source` includes "edit", "fill", "paste", undo/redo. The grid never mutates `data`.
+- `onCellEdit?: (edit: CellEditEvent<T>) => void`. `CellEditEvent = { rowId, columnId, field?, oldValue, newValue, row, source, group? }`; `field` is the column's `accessorKey` (write the value there, or use `applyCellEdit(row, edit)`); `source` includes "edit", "fill", "paste", undo/redo. The grid never mutates `data`.
 - `rangeSelection?: boolean` (drag or Shift+arrows; Ctrl+A/C/V; Delete; fill handle).
 - `flashChanges?: boolean`, `cellTooltips?: boolean`.
 
@@ -104,8 +104,8 @@ All return `{ query, gridProps }`; spread `gridProps` into `<DataGrid>` and also
 - `useGridQuery<T>({ queryKey, queryFn, pageSize = 25, staleTime?, enabled? })`: `queryFn({ sorting, columnFilters, globalFilter, pagination, signal }) => Promise<{ rows: T[]; rowCount: number }>`. Every state slice is part of the query key; changing sort/filter resets to page 1.
 - `useGridInfiniteQuery<T>({ queryKey, queryFn, pageSize = 50, staleTime? })`: `queryFn({ sorting, columnFilters, globalFilter, offset, limit, signal })`.
 - `useGridBlockQuery<T>({ queryKey, queryFn, getRowId, blockSize = 100, staleTime? })`: `queryFn({ startRow, endRow, sorting, columnFilters, globalFilter, advancedFilter, signal }) => Promise<{ rows, rowCount }>`. Skeleton rows for unloaded blocks; sort/filter changes restart from the top. No server-side grouping.
-- `useGridTransactions<T>(queryKey, getRowId)`: add / update / remove rows in the cache (`RowTransaction = { add?, update?, remove?, addIndex? }`); pure helpers `applyRowTransaction`, `applyToQueryData`, `applyTransaction`.
-- `useOptimisticCellEdit<T>({ queryKey, getRowId, mutationFn, invalidate = true })`: returns an `onCellEdit` handler that updates the cache immediately and rolls back if `mutationFn` rejects.
+- `useGridTransactions<T>(queryKey, getRowId)`: add / update / remove rows in the cache (`RowTransaction = { add?, update?, remove?, addIndex? }`); pure helpers `applyRowTransaction`, `applyToQueryData`, `applyTransaction`, `updateCachedRow`.
+- `useOptimisticCellEdit<T>({ queryKey, getRowId, mutationFn, applyEdit?, invalidate = true })`: returns an `onCellEdit` handler that writes the value at `edit.field` in the cache immediately and, if `mutationFn` rejects, restores only that cell. `applyEdit(row, edit)` is needed for `accessorFn` columns.
 
 ## Persistence hooks (from `tenag-grid`)
 

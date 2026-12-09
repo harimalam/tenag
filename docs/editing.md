@@ -14,7 +14,7 @@ const [rows, setRows] = useState(initial);
   data={rows}
   columns={columns}
   getRowId={(r) => r.id}
-  onCellEdit={(e) => setRows((rs) => rs.map((r) => (r.id === e.rowId ? { ...r, [e.columnId]: e.newValue } : r)))}
+  onCellEdit={(e) => setRows((rs) => rs.map((r) => (r.id === e.rowId ? applyCellEdit(r, e) : r)))}
 />
 ```
 
@@ -28,6 +28,8 @@ Editors: `text`, `number`, `date`, `select`, `largeText`, `checkbox`. Start edit
 interface CellEditEvent<T> {
   rowId: string;
   columnId: string;
+  /** The column's accessorKey ("address.city"); undefined for accessorFn columns. */
+  field?: string;
   oldValue: unknown;
   newValue: unknown;
   row: T;
@@ -37,6 +39,8 @@ interface CellEditEvent<T> {
 ```
 
 Undo and redo arrive as further `onCellEdit` calls. Edits that share `group` came from one paste or fill and undo together.
+
+Write the value to `field`, not `columnId`. TanStack gives `accessorKey: "address.city"` the column id `address_city`, and a column with its own `id` is not named after a field at all. `applyCellEdit(row, edit)` (from `tenag-grid`) returns a copy of the row with the value at `field`, copying each level of a nested path. It throws for `accessorFn` columns, whose field the grid cannot know: update those rows yourself.
 
 ## Undo / redo
 

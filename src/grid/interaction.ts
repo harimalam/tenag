@@ -13,6 +13,12 @@ export type EditSource = "edit" | "paste" | "fill" | "undo" | "redo";
 export interface CellEditEvent<T> {
   rowId: string;
   columnId: string;
+  /**
+   * The column's `accessorKey`, possibly a dotted path ("address.city"); undefined for `accessorFn` columns.
+   * Write the value here, not to `columnId`: TanStack turns "address.city" into the id "address_city", and a column
+   * with its own `id` is not named after a field at all. `applyCellEdit(row, edit)` does this for you.
+   */
+  field?: string;
   oldValue: unknown;
   newValue: unknown;
   row: T;
@@ -120,7 +126,9 @@ export function useGridInteraction<T extends RowData>(opts: {
     const row = live.current.table.getRow(ref.rowId);
     const oldValue = (row as unknown as { getValue(id: string): unknown }).getValue(ref.colId);
     if (Object.is(oldValue, value)) return false;
-    const ev: CellEditEvent<T> = { rowId: ref.rowId, columnId: ref.colId, oldValue, newValue: value, row: row.original, source, group };
+    const accessorKey = (live.current.table.getColumn(ref.colId)?.columnDef as { accessorKey?: unknown } | undefined)?.accessorKey;
+    const field = typeof accessorKey === "string" || typeof accessorKey === "number" ? String(accessorKey) : undefined;
+    const ev: CellEditEvent<T> = { rowId: ref.rowId, columnId: ref.colId, field, oldValue, newValue: value, row: row.original, source, group };
     history.current.undo.push(ev);
     history.current.redo = [];
     emit(ev);

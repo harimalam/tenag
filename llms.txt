@@ -31,7 +31,7 @@ export function People({ people }: { people: Person[] }) {
 
 ## Entry points
 
-- `tenag-grid`: `DataGrid`, types, `buildCsv`, `buildXlsx`, `buildPivot`, `Chart`, `useGridViews`, `useGridStatePersistence`, `defaultLocale`. Client only.
+- `tenag-grid`: `DataGrid`, types, `applyCellEdit`, `buildCsv`, `buildXlsx`, `buildPivot`, `Chart`, `useGridViews`, `useGridStatePersistence`, `defaultLocale`. Client only.
 - `tenag-grid/query`: `useGridQuery`, `useGridInfiniteQuery`, `useGridBlockQuery`, `useGridTransactions`, `useOptimisticCellEdit`. Client only. Needs `@tanstack/react-query`.
 - `tenag-grid/theme`: `ThemeProvider`, `createTheme`, `densities`. Safe in Server Components.
 - `tenag-grid/styles.css`: the stylesheet.

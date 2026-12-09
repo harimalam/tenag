@@ -63,12 +63,14 @@ Without the hooks: pass `serverSide`, `rowCount`, `state` and `onStateChange`, a
 const onCellEdit = useOptimisticCellEdit<Order>({
   queryKey: ["orders"],
   getRowId: (r) => r.id,
-  mutationFn: (edit) => api.patch(edit.rowId, { [edit.columnId]: edit.newValue }),
+  mutationFn: (edit) => api.patch(edit.rowId, { [edit.field!]: edit.newValue }),
 });
 <DataGrid onCellEdit={onCellEdit} ... />
 ```
 
-The cache updates immediately and rolls back if `mutationFn` rejects. Set `invalidate: false` to skip the refetch.
+The cache updates immediately: the value is written at the column's `accessorKey` (`edit.field`, nested paths included). If `mutationFn` rejects, only that cell goes back to its old value, so other edits made in the meantime stay, and a newer edit of the same cell is not undone. Set `invalidate: false` to skip the refetch.
+
+For `accessorFn` columns pass `applyEdit: (row, edit) => newRow`; without it their edits are saved but only show after the refetch.
 
 ## Row transactions: `useGridTransactions`
 
@@ -77,7 +79,7 @@ const tx = useGridTransactions<Order>(["orders"], (r) => r.id);
 tx({ add: [newOrder], update: [{ id: "7", status: "paid" }], remove: ["3"] });
 ```
 
-Add, update or remove rows in the cache without refetching, handy for websocket pushes. Pure helpers `applyRowTransaction`, `applyToQueryData` and `applyTransaction` are exported too.
+Add, update or remove rows in the cache without refetching, handy for websocket pushes. Pure helpers `applyRowTransaction`, `applyToQueryData` and `applyTransaction` are exported too, and `updateCachedRow(queryClient, queryKey, rowId, getRowId, (row) => newRow)` replaces one row in every cached query.
 
 ## Server totals
 

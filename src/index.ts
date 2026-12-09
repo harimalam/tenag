@@ -5,6 +5,7 @@ export { defaultLocale, type GridLocale } from "./grid/locale";
 export * from "./theme";
 export { buildCsv, csvEscape, type CsvOptions } from "./grid/csv";
 export { buildXlsx } from "./grid/xlsx";
+export { applyCellEdit } from "./grid/edit";
 export { useGridViews, useGridStatePersistence, serializeState, parseState, type PersistedGridState, type SavedView } from "./grid/persist";
 export { Chart, buildChartData, type ChartType, type ChartSeries, type ChartData } from "./grid/Chart";
 export { buildPivot } from "./grid/pivot";
