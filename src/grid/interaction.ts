@@ -32,6 +32,8 @@ type AnyRow<T extends RowData> = Row<GridFeatures, T>;
 type AnyCol<T extends RowData> = Column<GridFeatures, T, unknown>;
 
 const isSynthetic = (id: string) => id.startsWith("__");
+/** Escape every character outside [A-Za-z0-9] as `_<hex>_`, so different ids never collapse into the same DOM id. */
+const domSafe = (s: string) => s.replace(/[^a-zA-Z0-9]/g, (c) => `_${c.charCodeAt(0).toString(16)}_`);
 const same = (a: CellRef | null, b: CellRef | null) => !!a && !!b && a.rowId === b.rowId && a.colId === b.colId;
 
 export interface Interaction<T extends RowData> {
@@ -96,7 +98,7 @@ export function useGridInteraction<T extends RowData>(opts: {
 
   const navCols = () => live.current.table.getVisibleLeafColumns().filter((c) => !isSynthetic(c.id));
   const cellDomId = useCallback(
-    (ref: CellRef) => `${gridId}-${ref.rowId}-${ref.colId}`.replace(/[^a-zA-Z0-9_-]/g, "_"),
+    (ref: CellRef) => [gridId, ref.rowId, ref.colId].map(domSafe).join("-"),
     [gridId],
   );
 

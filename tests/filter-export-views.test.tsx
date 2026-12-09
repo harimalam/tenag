@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { DataGrid, buildXlsx, type GridApi, type GridColumnDef } from "../src";
+import { sheetNameFor } from "../src/grid/xlsx";
 
 type R = { id: string; city: string; qty: number; when: Date };
 const data: R[] = [
@@ -63,6 +64,14 @@ describe("excel export", () => {
     expect(sheet).toContain("<v>2</v>");
     expect(sheet).toContain('s="1"');
     expect(sheet).toContain("<v>45293</v>");
+  });
+  it("writes sheet names Excel accepts", () => {
+    expect(sheetNameFor("Q1/Q2 [draft]: sales?")).toBe("Q1_Q2 _draft__ sales_");
+    expect(sheetNameFor("'quoted' ")).toBe("quoted");
+    expect(sheetNameFor("a".repeat(40))).toHaveLength(31);
+    expect(sheetNameFor(" ' ")).toBe("Sheet1");
+    expect(sheetNameFor("History")).toBe("History_");
+    expect(unzip(buildXlsx([["A"]], { sheetName: "a/b" }))["xl/workbook.xml"]).toContain('<sheet name="a_b"');
   });
   it("api.getXlsx follows filters and skips group/full-width rows", () => {
     let api: GridApi | null = null;

@@ -60,9 +60,22 @@ function colName(i: number): string {
 
 export interface XlsxOptions { sheetName?: string }
 
+const DEFAULT_SHEET = "Sheet1";
+const MAX_SHEET_NAME = 31;
+
+/**
+ * Excel refuses (and "repairs") a workbook whose sheet name has any of : \ / ? * [ ], starts or ends with an
+ * apostrophe, is longer than 31 characters, is empty, or is the reserved "History".
+ */
+export function sheetNameFor(name: string): string {
+  const clean = name.replace(/[:\\/?*[\]]/g, "_").slice(0, MAX_SHEET_NAME).replace(/^[\s']+|[\s']+$/g, "");
+  if (clean === "") return DEFAULT_SHEET;
+  return clean.toLowerCase() === "history" ? `${clean}_` : clean;
+}
+
 /** Build an .xlsx file. `rows[0]` is treated as the header when `header` is true. */
 export function buildXlsx(rows: unknown[][], opts: XlsxOptions & { header?: boolean } = {}): Uint8Array {
-  const { sheetName = "Sheet1", header = true } = opts;
+  const { sheetName = DEFAULT_SHEET, header = true } = opts;
   const widths: number[] = [];
   const sheetRows = rows.map((row, r) => {
     const cells = row.map((v, c) => {
@@ -84,7 +97,7 @@ export function buildXlsx(rows: unknown[][], opts: XlsxOptions & { header?: bool
   return zip([
     { name: "[Content_Types].xml", data: xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>') },
     { name: "_rels/.rels", data: xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
-    { name: "xl/workbook.xml", data: xml(`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${esc(sheetName.slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
+    { name: "xl/workbook.xml", data: xml(`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${esc(sheetNameFor(sheetName))}" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
     { name: "xl/_rels/workbook.xml.rels", data: xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>') },
     { name: "xl/styles.xml", data: xml('<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="22" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>') },
     { name: "xl/worksheets/sheet1.xml", data: xml(`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${sheetRows.join("")}</sheetData></worksheet>`) },
