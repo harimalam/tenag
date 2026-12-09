@@ -22,7 +22,7 @@ export function StatusBar<T extends RowData>({
   const all = leaves(table.getCoreRowModel().rows as R<T>[]).length;
   const filtered = leaves(table.getFilteredRowModel().rows as R<T>[]);
   const selected = filtered.filter((r) => (r as unknown as { getIsSelected(): boolean }).getIsSelected());
-  const total = serverRowCount ?? all;
+  const total = options.rowCount ?? serverRowCount ?? all;
   const col = options.selectedTotalColumn ? table.getColumn(options.selectedTotalColumn) : undefined;
   const sum = col && selected.length > 0 ? selected.reduce((s, r) => s + (Number(r.getValue(col.id)) || 0), 0) : undefined;
   const header = col ? (typeof col.columnDef.header === "string" ? col.columnDef.header : col.id) : "";

@@ -69,3 +69,11 @@ describe("number format", () => {
     expect(container.querySelector(".tenag__pager-range")!.textContent).toContain("1,23,456");
   });
 });
+
+describe("status bar", () => {
+  it("shows the rowCount given in its options", () => {
+    type O = { id: string };
+    const { container } = render(<DataGrid<O> data={[{ id: "1" }]} columns={[{ accessorKey: "id", header: "Id", size: 80 }]} getRowId={(r) => r.id} statusBar={{ rowCount: 40 }} />);
+    expect(container.querySelector(".tenag__status")!.textContent).toContain("of 40");
+  });
+});
