@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axe from "axe-core";
 import { Chart, DataGrid, buildChartData, buildPivot, type GridColumnDef } from "../src";
@@ -101,6 +101,27 @@ describe("server-side row model (blocks)", () => {
     fireEvent.scroll(vp);
     await waitFor(() => expect(fetcher.mock.calls.some((c) => c[0].startRow === 500)).toBe(true), { timeout: 3000 });
     expect(fetcher.mock.calls.some((c) => c[0].startRow === 250)).toBe(false);
+  });
+
+  it("shows the blocks in view when they loaded in the same millisecond as the previous ones", async () => {
+    // freeze the clock so every block has the same dataUpdatedAt
+    vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
+    onTestFinished(() => { vi.restoreAllMocks(); });
+    const fetcher = async (r: BlockRequest) => ({ rows: Array.from({ length: r.endRow - r.startRow }, (_, k) => mk(r.startRow + k)), rowCount: total });
+    const qc = client();
+    const { result } = renderHook(() => useGridBlockQuery<P>({ queryKey: ["same-ms"], queryFn: fetcher, getRowId: (r) => r.id, blockSize: 50 }), {
+      wrapper: ({ children }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>,
+    });
+    const rowAt = (i: number) => (result.current.gridProps.data[i] as P | undefined)?.name;
+    const view = async (first: number, expected: string) => {
+      act(() => result.current.gridProps.onVisibleRowsChange(first, first + 10));
+      await waitFor(() => expect(rowAt(first)).toBe(expected));
+    };
+    await waitFor(() => expect(rowAt(0)).toBe("row 0"));
+    await view(100, "row 100");
+    await view(400, "row 400");
+    // blocks 1-3 come from the cache: same timestamps as blocks 7-9, but different blocks
+    await view(100, "row 100");
   });
 
   it("passes sorting to the server and goes back to block 0", async () => {

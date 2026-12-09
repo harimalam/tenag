@@ -222,8 +222,10 @@ export function useGridBlockQuery<T>(opts: UseGridBlockQueryOptions<T>) {
     setWanted((prev) => (prev.length === next.length && prev.every((b, i) => b === next[i]) ? prev : next));
   }, [blockSize]);
 
+  // block 0 always loads: it carries rowCount
+  const blockIds = useMemo(() => [...new Set([0, ...wanted])], [wanted]);
   const blocks = useQueries({
-    queries: [...new Set([0, ...wanted])].map((b) => ({
+    queries: blockIds.map((b) => ({
       queryKey: [...queryKey, "block", req, blockSize, b],
       queryFn: ({ signal }: { signal: AbortSignal }) => queryFn({ ...req, startRow: b * blockSize, endRow: (b + 1) * blockSize, signal }),
       staleTime,
@@ -231,12 +233,13 @@ export function useGridBlockQuery<T>(opts: UseGridBlockQueryOptions<T>) {
   });
   const first = blocks[0]?.data;
   const rowCount = first?.rowCount ?? 0;
-  const loadedKey = blocks.map((b) => b.dataUpdatedAt).join(",");
+  // which block sits at which index, and when each one last loaded: timestamps alone repeat (same millisecond)
+  const loadedKey = blocks.map((b, i) => `${blockIds[i]}@${b.dataUpdatedAt}`).join(",");
 
   const data = useMemo(() => {
     const out = new Array<T>(rowCount);
     const loaded = new Map<number, T[]>();
-    for (const [i, id] of [...new Set([0, ...wanted])].entries()) {
+    for (const [i, id] of blockIds.entries()) {
       const rows = blocks[i]?.data?.rows;
       if (rows) loaded.set(id, rows);
     }
@@ -245,7 +248,7 @@ export function useGridBlockQuery<T>(opts: UseGridBlockQueryOptions<T>) {
       out[i] = row ?? ({ [PLACEHOLDER]: true } as unknown as T);
     }
     return out;
-  }, [rowCount, loadedKey, blockSize]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rowCount, loadedKey, blockSize]); // eslint-disable-line react-hooks/exhaustive-deps -- loadedKey stands for blocks and blockIds
 
   return {
     blocks,
