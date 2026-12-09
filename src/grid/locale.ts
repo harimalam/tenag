@@ -1,3 +1,5 @@
+import { OP_LABEL, type AdvOp } from "./advanced";
+
 /** All user-visible strings. Override any subset with the `locale` prop. */
 export interface GridLocale {
   loading: string;
@@ -71,6 +73,25 @@ export interface GridLocale {
   next: string;
   last: string;
   exportCsv: string;
+  /** Screen-reader name of the checkbox column header in single selection mode. */
+  selectColumn: string;
+  /** Screen-reader name of the row-drag handle column header. */
+  dragHandleColumn: string;
+  expandGroup: string;
+  collapseGroup: string;
+  expandRow: string;
+  collapseRow: string;
+  pagination: string;
+  /** Error shown by the number editor. */
+  notANumber: string;
+  advGroup: string;
+  advMatch: string;
+  advColumn: string;
+  advOperator: string;
+  advValue: string;
+  advValueTo: string;
+  /** Advanced filter operator names. Missing entries fall back to English. */
+  advOperators: Partial<Record<AdvOp, string>>;
 }
 
 export const defaultLocale: GridLocale = {
@@ -145,4 +166,19 @@ export const defaultLocale: GridLocale = {
   next: "Next page",
   last: "Last page",
   exportCsv: "Export CSV",
+  selectColumn: "Select",
+  dragHandleColumn: "Row drag handle",
+  expandGroup: "Expand group",
+  collapseGroup: "Collapse group",
+  expandRow: "Expand row",
+  collapseRow: "Collapse row",
+  pagination: "Pagination",
+  notANumber: "Not a number",
+  advGroup: "Group",
+  advMatch: "Match",
+  advColumn: "Column",
+  advOperator: "Operator",
+  advValue: "Value",
+  advValueTo: "Value to",
+  advOperators: OP_LABEL,
 };

@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { describe, it, expect } from "vitest";
 import { DataGrid, type GridColumnDef } from "../src";
@@ -54,5 +54,70 @@ describe("accessibility (axe)", () => {
     const wide: GridColumnDef<P>[] = Array.from({ length: 60 }, (_, i) => ({ id: `c${i}`, header: `C${i}`, size: 100, accessorFn: (r) => r.age + i }));
     const { container } = render(<DataGrid data={data} columns={wide} getRowId={(r) => r.id} />);
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("row numbering for assistive technology", () => {
+  const flat: GridColumnDef<P>[] = [
+    { accessorKey: "name", header: "Name", size: 120 },
+    { accessorKey: "age", header: "Age", size: 80, meta: { total: "sum" } },
+  ];
+  const indexes = (c: HTMLElement) => [...c.querySelectorAll('[role="row"]')].map((r) => Number(r.getAttribute("aria-rowindex")));
+
+  it("numbers header, filter, pinned, body and total rows once each, and counts them all", () => {
+    const { container } = render(
+      <DataGrid data={data} columns={flat} getRowId={(r) => r.id} filterable totals pinnedTopRows={["0"]} pinnedBottomRows={["4"]} />,
+    );
+    // header 1, filter 2, pinned top 3, body 4-6, pinned bottom 7, total 8
+    expect(indexes(container)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(screen.getByRole("grid").getAttribute("aria-rowcount")).toBe("8");
+  });
+
+  it("counts every page and continues the numbering on the next page", () => {
+    const { container } = render(<DataGrid data={data} columns={flat} getRowId={(r) => r.id} pagination={{ pageSize: 2 }} />);
+    expect(screen.getByRole("grid").getAttribute("aria-rowcount")).toBe("6");
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(indexes(container)).toEqual([1, 4, 5]);
+  });
+
+  it("does not count pinned rows twice when paginated", () => {
+    render(<DataGrid data={data} columns={flat} getRowId={(r) => r.id} pagination={{ pageSize: 2 }} pinnedTopRows={["0"]} />);
+    // header 1 + pinned 1 + the other 4 rows
+    expect(screen.getByRole("grid").getAttribute("aria-rowcount")).toBe("6");
+  });
+
+  it("uses the server total", () => {
+    render(<DataGrid data={data.slice(0, 2)} columns={flat} getRowId={(r) => r.id} serverSide rowCount={500} />);
+    expect(screen.getByRole("grid").getAttribute("aria-rowcount")).toBe("501");
+  });
+});
+
+describe("locale", () => {
+  it("reaches every built-in label", () => {
+    render(
+      <DataGrid data={data} columns={columns} getRowId={(r) => r.id} selection="multiple" rowDrag pagination
+        locale={{ selectAll: "Alle", selectRow: "Zeile", dragRow: "Ziehen", dragHandleColumn: "Griff", pagination: "Seiten" }} />,
+    );
+    expect(screen.getByLabelText("Alle")).toBeTruthy();
+    expect(screen.getAllByLabelText("Zeile")).toHaveLength(5);
+    expect(screen.getAllByLabelText("Ziehen")).toHaveLength(5);
+    expect(screen.getByText("Griff")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Seiten" })).toBeTruthy();
+  });
+
+  it("announces editor errors to screen readers", () => {
+    type N = { id: string; qty: number };
+    const { container } = render(
+      <DataGrid<N> data={[{ id: "1", qty: 1 }]} columns={[{ accessorKey: "qty", header: "Qty", size: 80, meta: { editable: true, validate: (v: unknown) => (Number(v) < 0 ? "Muss positiv sein" : null) } }]}
+        getRowId={(r) => r.id} />,
+    );
+    const grid = screen.getByRole("grid");
+    fireEvent.keyDown(grid, { key: "ArrowDown" });
+    fireEvent.keyDown(grid, { key: "Enter" });
+    const input = container.querySelector("input.tenag__editor") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "-1" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(document.getElementById(input.getAttribute("aria-describedby")!)!.textContent).toBe("Muss positiv sein");
+    expect(screen.getByRole("alert").textContent).toBe("Muss positiv sein");
   });
 });

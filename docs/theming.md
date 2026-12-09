@@ -77,7 +77,7 @@ import { defaultLocale } from "tenag-grid";
 <DataGrid locale={{ noRows: "Aucune ligne", quickFilter: "Rechercher…", exportCsv: "Exporter en CSV" }} ... />
 ```
 
-`defaultLocale` lists every key (`GridLocale`). Translations are a great first contribution.
+`defaultLocale` lists every key (`GridLocale`), including the screen-reader labels (checkboxes, drag handles, expand buttons, pager, advanced filter fields) and the number editor's error. `advOperators` maps advanced-filter operators to names; operators you leave out stay in English. Translations are a great first contribution.
 
 ## Overlays and messages
 

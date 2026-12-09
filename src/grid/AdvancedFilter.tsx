@@ -22,9 +22,9 @@ function Editor({ group, columns, locale, onChange, onRemove, depth }: {
   };
 
   return (
-    <div className="tenag__adv-group" role="group" aria-label={depth === 0 ? locale.advancedFilter : "Group"}>
+    <div className="tenag__adv-group" role="group" aria-label={depth === 0 ? locale.advancedFilter : locale.advGroup}>
       <div className="tenag__adv-head">
-        <select aria-label="Match" className="tenag__finput" value={group.join} onChange={(e) => onChange({ ...group, join: e.target.value as "and" | "or" })}>
+        <select aria-label={locale.advMatch} className="tenag__finput" value={group.join} onChange={(e) => onChange({ ...group, join: e.target.value as "and" | "or" })}>
           <option value="and">{locale.advAnd}</option>
           <option value="or">{locale.advOr}</option>
         </select>
@@ -35,24 +35,24 @@ function Editor({ group, columns, locale, onChange, onRemove, depth }: {
           <Editor key={i} group={it} columns={columns} locale={locale} depth={depth + 1} onChange={(g) => setItem(i, g)} onRemove={() => removeItem(i)} />
         ) : (
           <div key={i} className="tenag__adv-row">
-            <select aria-label="Column" className="tenag__finput" value={it.column} onChange={(e) => {
+            <select aria-label={locale.advColumn} className="tenag__finput" value={it.column} onChange={(e) => {
               const t = typeOf(e.target.value);
               setItem(i, { ...it, column: e.target.value, op: OPS[t].includes(it.op) ? it.op : OPS[t][0]!, value: "", value2: "" });
             }}>
               {columns.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
-            <select aria-label="Operator" className="tenag__finput" value={it.op} onChange={(e) => setItem(i, { ...it, op: e.target.value as AdvOp })}>
-              {OPS[typeOf(it.column)].map((o) => <option key={o} value={o}>{OP_LABEL[o]}</option>)}
+            <select aria-label={locale.advOperator} className="tenag__finput" value={it.op} onChange={(e) => setItem(i, { ...it, op: e.target.value as AdvOp })}>
+              {OPS[typeOf(it.column)].map((o) => <option key={o} value={o}>{locale.advOperators[o] ?? OP_LABEL[o]}</option>)}
             </select>
             {needsValue(it.op) && (
               <input
-                aria-label="Value" className="tenag__finput" value={it.value ?? ""}
+                aria-label={locale.advValue} className="tenag__finput" value={it.value ?? ""}
                 type={typeOf(it.column) === "date" ? "date" : typeOf(it.column) === "number" ? "number" : "text"}
                 onChange={(e) => setItem(i, { ...it, value: e.target.value })}
               />
             )}
             {it.op === "between" && (
-              <input aria-label="Value to" className="tenag__finput" type="number" value={it.value2 ?? ""} onChange={(e) => setItem(i, { ...it, value2: e.target.value })} />
+              <input aria-label={locale.advValueTo} className="tenag__finput" type="number" value={it.value2 ?? ""} onChange={(e) => setItem(i, { ...it, value2: e.target.value })} />
             )}
             <button type="button" className="tenag__link" aria-label={locale.advRemove} onClick={() => removeItem(i)}>✕</button>
           </div>

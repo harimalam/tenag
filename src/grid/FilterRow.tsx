@@ -51,10 +51,10 @@ function FilterInput<T extends RowData>({ column, locale, debounce }: { column: 
 }
 
 export function FilterRow<T extends RowData>({
-  table, locale, debounce = 250, win,
-}: { table: GridTable<T>; locale: GridLocale; debounce?: number; win?: ColWindow }) {
+  table, locale, debounce = 250, win, rowIndex,
+}: { table: GridTable<T>; locale: GridLocale; debounce?: number; win?: ColWindow; rowIndex: number }) {
   return (
-    <div className="tenag__hrow tenag__frow" role="row">
+    <div className="tenag__hrow tenag__frow" role="row" aria-rowindex={rowIndex}>
       <Regions
         table={table}
         win={win}

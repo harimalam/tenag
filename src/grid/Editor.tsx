@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useGridLocale } from "./context";
 import { dayKey } from "./dates";
 import type { ColumnMetaOptions } from "./filters";
 
@@ -27,6 +28,8 @@ export function CellEditor({ value, initial, meta, row, label, onCommit, onCance
   const [error, setError] = useState<string | null>(null);
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null);
   const done = useRef(false);
+  const locale = useGridLocale();
+  const errorId = useId();
 
   useEffect(() => {
     const el = ref.current;
@@ -45,7 +48,7 @@ export function CellEditor({ value, initial, meta, row, label, onCommit, onCance
   const tryCommit = (move: { dr: number; dc: number }, fromBlur = false) => {
     if (done.current) return;
     const v = parse();
-    if (type === "number" && v !== null && Number.isNaN(v)) { if (fromBlur) { done.current = true; onCancel(); } else setError("Not a number"); return; }
+    if (type === "number" && v !== null && Number.isNaN(v)) { if (fromBlur) { done.current = true; onCancel(); } else setError(locale.notANumber); return; }
     const msg = meta.validate?.(v, row);
     if (msg) { if (fromBlur) { done.current = true; onCancel(); } else setError(msg); return; }
     done.current = true;
@@ -64,29 +67,44 @@ export function CellEditor({ value, initial, meta, row, label, onCommit, onCance
     className: "tenag__editor",
     "aria-label": label,
     "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? errorId : undefined,
     title: error ?? undefined,
     onKeyDown,
     onBlur: () => tryCommit({ dr: 0, dc: 0 }, true),
     onClick: (e: React.MouseEvent) => e.stopPropagation(),
   };
 
+  // announced to screen readers; sighted users get the same text as the tooltip
+  const message = <span id={errorId} className="tenag__sr" role="alert">{error}</span>;
+
   if (type === "select") {
     const opts = (meta.options ?? []).map((o) => (typeof o === "string" ? { label: o, value: o } : o));
     return (
-      <select {...(common as object)} value={draft} onChange={(e) => { setDraft(e.target.value); setError(null); }}>
-        {opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      <>
+        <select {...(common as object)} value={draft} onChange={(e) => { setDraft(e.target.value); setError(null); }}>
+          {opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+        {message}
+      </>
     );
   }
   if (type === "largeText") {
-    return <textarea {...(common as object)} rows={3} value={draft} onChange={(e) => { setDraft(e.target.value); setError(null); }} />;
+    return (
+      <>
+        <textarea {...(common as object)} rows={3} value={draft} onChange={(e) => { setDraft(e.target.value); setError(null); }} />
+        {message}
+      </>
+    );
   }
   return (
-    <input
-      {...(common as object)}
-      type={type === "number" ? "number" : type === "date" ? "date" : "text"}
-      value={draft}
-      onChange={(e) => { setDraft(e.target.value); setError(null); }}
-    />
+    <>
+      <input
+        {...(common as object)}
+        type={type === "number" ? "number" : type === "date" ? "date" : "text"}
+        value={draft}
+        onChange={(e) => { setDraft(e.target.value); setError(null); }}
+      />
+      {message}
+    </>
   );
 }

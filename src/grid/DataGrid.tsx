@@ -5,13 +5,13 @@ import type { Column, RowData } from "@tanstack/react-table";
 import type { GridFeatures } from "./features";
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, horizontalListSortingStrategy, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { GridContext } from "./context";
+import { GridContext, GridLocaleContext } from "./context";
 import { ColumnChooser } from "./ColumnChooser";
 import { FilterRow } from "./FilterRow";
 import { Pager } from "./Pager";
 import { QuickFilter } from "./QuickFilter";
 import { BodyRow, HeaderCell, Regions, SortableBodyRow, SortableHeaderCell, cx, windowed } from "./parts";
-import { Totals } from "./Totals";
+import { Totals, totalsModel } from "./Totals";
 import { Menu, type MenuItem } from "./Menu";
 import { StatusBar } from "./StatusBar";
 import { AdvancedFilter } from "./AdvancedFilter";
@@ -72,14 +72,14 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
     if (detailOf && props.masterDetail) {
       return (
         <BodyRow
-          key={row.id} table={table} row={detailOf} index={item.index} start={item.start} size={sizeOf(item.index)} striped={false}
+          key={row.id} table={table} row={detailOf} index={item.index} rowIndexBase={bodyBase + pageOffset} start={item.start} size={sizeOf(item.index)} striped={false}
           classNames={classNames} rowSpanning={rowSpanning} extraClass="tenag__row--detail"
           fullWidth={{ render: () => props.masterDetail!.render(detailOf.original), width: viewportWidth, detail: true }}
         />
       );
     }
     const common = {
-      table, row, index: item.index, start: item.start, size: sizeOf(item.index), fullWidth: fw(row), autoHeight: autoRowHeight, striped,
+      table, row, index: item.index, rowIndexBase: bodyBase + pageOffset, start: item.start, size: sizeOf(item.index), fullWidth: fw(row), autoHeight: autoRowHeight, striped,
       classNames, shifts: drag ? columnDrag.shifts : settle ? { [settle.id]: settle.x } : undefined, draggingId: drag?.activeId, settleId: settle?.id, settleGo: settle?.go, entering: entering.has(row.id), colEnter, columnDragging: !!drag, placeholder: !!props.isPlaceholderRow?.(row.original), win: colWindow, rowSpanning,
       extraClass: rowClass?.(row.original),
       onClick: onRowClick ? (e: React.MouseEvent) => onRowClick(row.original, e) : undefined,
@@ -147,12 +147,27 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
     />
   ));
 
-  const pinnedRows = (list: GridRow<T>[], name: string) =>
+  // aria-rowindex / aria-rowcount count every row of the whole grid, top to bottom: header rows, the filter row,
+  // pinned top rows, body rows of all pages (rowCount on the server), pinned bottom rows and total rows
+  const topRows = table.getTopRows();
+  const bottomRows = table.getBottomRows();
+  const totals = props.totals ? totalsModel(table, props.totals === true ? {} : props.totals) : null;
+  const headerRowCount = headerGroups.length + (filterable ? 1 : 0);
+  const pageOffset = pagination ? table.state.pagination.pageIndex * table.state.pagination.pageSize : 0;
+  const bodyRowCount = props.serverSide
+    ? (props.rowCount ?? pageOffset + rows.length)
+    // pinned rows stay in the row model (TanStack keepPinnedRows) but are numbered with the pinned groups
+    : pagination ? table.getPrePaginatedRowModel().rows.filter((r) => !r.getIsPinned()).length : rows.length;
+  const bodyBase = headerRowCount + topRows.length;
+  const footerBase = bodyBase + bodyRowCount + bottomRows.length;
+  const ariaRowCount = footerBase + (totals?.scopes.length ?? 0);
+
+  const pinnedRows = (list: GridRow<T>[], name: string, rowIndexBase: number) =>
     list.length > 0 && (
       <div className={cx("tenag__pinned", `tenag__pinned--${name}`)} role="rowgroup">
         {list.map((row, i) => (
           <BodyRow
-            key={row.id} table={table} row={row} index={i} size={fullWidthRows?.height && fullWidthRows.when(row.original) ? fullWidthRows.height : rowHeight} fullWidth={fw(row)} autoHeight={autoRowHeight} striped={false}
+            key={row.id} table={table} row={row} index={i} rowIndexBase={rowIndexBase} size={fullWidthRows?.height && fullWidthRows.when(row.original) ? fullWidthRows.height : rowHeight} fullWidth={fw(row)} autoHeight={autoRowHeight} striped={false}
             classNames={classNames} pinnedRow win={colWindow} extraClass={rowClass?.(row.original)}
             onClick={onRowClick ? (e) => onRowClick(row.original, e) : undefined}
           />
@@ -166,7 +181,7 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
     end: table.getEndHeaderGroups(),
   };
   const headerRows = headerGroups.map((group, level) => (
-    <div key={group.id} className="tenag__hrow" role="row">
+    <div key={group.id} className="tenag__hrow" role="row" aria-rowindex={level + 1}>
       <Regions
         table={table}
         win={colWindow}
@@ -185,6 +200,7 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
 
   return (
     <GridContext.Provider value={interaction}>
+    <GridLocaleContext.Provider value={locale}>
     <div className={cx("tenag", animate && !printLayout && "tenag--animated", colSettling && "tenag--col-settle", className, classNames.root)} style={{ height: printLayout ? "auto" : height }} dir={dir}>
       {showToolbar && (
         <div className={cx("tenag__toolbar", classNames.toolbar)}>
@@ -234,7 +250,7 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
         ref={interaction.rootRef}
         className="tenag__grid"
         role="grid"
-        aria-rowcount={rows.length}
+        aria-rowcount={ariaRowCount}
         aria-colcount={table.getVisibleLeafColumns().length}
         tabIndex={0}
         aria-activedescendant={interaction.focus ? interaction.cellDomId(interaction.focus) : undefined}
@@ -254,8 +270,8 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
             ) : (
               headerRows
             )}
-            {filterable && <FilterRow table={table} locale={locale} debounce={filterDebounce} win={colWindow} />}
-            {pinnedRows(table.getTopRows(), "top")}
+            {filterable && <FilterRow table={table} locale={locale} debounce={filterDebounce} win={colWindow} rowIndex={headerGroups.length + 1} />}
+            {pinnedRows(topRows, "top", headerRowCount)}
           </div>
 
           {loading ? (
@@ -281,8 +297,8 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
             )
           )}
           <div className={cx(props.totals && "tenag__footer")}>
-            {pinnedRows(table.getBottomRows(), "bottom")}
-            {props.totals && <Totals table={table} options={props.totals === true ? {} : props.totals} locale={locale} rowHeight={rowHeight} win={colWindow} />}
+            {pinnedRows(bottomRows, "bottom", bodyBase + bodyRowCount)}
+            {totals && <Totals table={table} model={totals} locale={locale} rowHeight={rowHeight} win={colWindow} rowIndexBase={footerBase} />}
           </div>
         </div>
       </div>
@@ -292,6 +308,7 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
       {chart && <ChartPanel headers={chart.headers} rows={chart.rows} locale={locale} onClose={() => { setChart(null); interaction.rootRef.current?.focus({ preventScroll: true }); }} />}
       {menu && <Menu x={menu.x} y={menu.y} items={menu.items} label={menu.label} onClose={closeMenu} />}
     </div>
+    </GridLocaleContext.Provider>
     </GridContext.Provider>
   );
 }

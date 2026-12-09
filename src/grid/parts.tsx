@@ -7,7 +7,7 @@ import { CSS } from "@dnd-kit/utilities";
 import type { GridFeatures } from "./features";
 import { RowDragContext } from "./rowDrag";
 import { GridCell } from "./GridCell";
-import { useGridCtx } from "./context";
+import { useGridCtx, useGridLocale } from "./context";
 import { windowByPixels, type ColWindow } from "./colWindow";
 import type { GridTable } from "./useGrid";
 
@@ -82,6 +82,7 @@ export function HeaderCell<T extends RowData>({
   const isLeaf = header.subHeaders.length === 0;
   const sortCount = table.state.sorting.length;
   const tooltip = (column.columnDef.meta as { headerTooltip?: string } | undefined)?.headerTooltip;
+  const locale = useGridLocale();
 
   return (
     <div
@@ -103,7 +104,7 @@ export function HeaderCell<T extends RowData>({
       onClick={isLeaf && canSort ? column.getToggleSortingHandler() : undefined}
     >
       {drag && !pinned && (
-        <span className="tenag__grip" aria-label="Drag to reorder" {...drag.handleProps} onClick={(e) => e.stopPropagation()}>
+        <span className="tenag__grip" aria-label={locale.dragColumn} {...drag.handleProps} onClick={(e) => e.stopPropagation()}>
           ⠿
         </span>
       )}
@@ -118,7 +119,7 @@ export function HeaderCell<T extends RowData>({
         <button
           type="button"
           className="tenag__hmenu"
-          aria-label={`Column menu: ${typeof column.columnDef.header === "string" ? column.columnDef.header : column.id}`}
+          aria-label={`${locale.columnMenu}: ${typeof column.columnDef.header === "string" ? column.columnDef.header : column.id}`}
           aria-haspopup="menu"
           onClick={(e) => { e.stopPropagation(); onMenu(column, e.currentTarget); }}
           onMouseDown={(e) => e.stopPropagation()}
@@ -164,6 +165,8 @@ export interface BodyRowProps<T extends RowData> {
   table: GridTable<T>;
   row: Row<GridFeatures, T>;
   index: number;
+  /** Rows of the whole grid before this one's group (headers, pinned rows, earlier pages), for `aria-rowindex`. */
+  rowIndexBase?: number;
   /** Virtual rows are absolutely positioned; static rows (pinned) flow normally. */
   start?: number;
   size: number;
@@ -201,7 +204,7 @@ export interface BodyRowProps<T extends RowData> {
 }
 
 export function BodyRow<T extends RowData>({
-  table, row, index, start, size, autoHeight, striped, classNames, shifts, draggingId, extraClass, onClick,
+  table, row, index, rowIndexBase = 0, start, size, autoHeight, striped, classNames, shifts, draggingId, extraClass, onClick,
   rowRef, dy = 0, rowDragging, pinnedRow, win, rowSpanning, fullWidth, entering, placeholder, ghost, settleId, settleGo, colEnter, columnDragging,
 }: BodyRowProps<T>) {
   const isStatic = start === undefined;
@@ -221,7 +224,7 @@ export function BodyRow<T extends RowData>({
       data-index={index}
       role={ghost ? "presentation" : "row"}
       aria-hidden={ghost || undefined}
-      aria-rowindex={ghost ? undefined : index + 1}
+      aria-rowindex={ghost ? undefined : rowIndexBase + index + 1}
       aria-selected={table.options.enableRowSelection ? row.getIsSelected() : undefined}
       onClick={onClick}
       className={cx(

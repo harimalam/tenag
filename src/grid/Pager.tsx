@@ -12,7 +12,7 @@ export function Pager<T extends RowData>({
   const from = total === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min(total, (pageIndex + 1) * pageSize);
   return (
-    <div className="tenag__pager" role="navigation" aria-label="Pagination">
+    <div className="tenag__pager" role="navigation" aria-label={locale.pagination}>
       <label className="tenag__pager-size">
         {locale.rowsPerPage}
         <select value={pageSize} onChange={(e) => table.setPageSize(Number(e.target.value))}>
