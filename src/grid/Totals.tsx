@@ -26,8 +26,6 @@ type R<T extends RowData> = Row<GridFeatures, T>;
 const leaves = <T extends RowData>(list: R<T>[]): R<T>[] =>
   list.flatMap((r) => (r.getIsGrouped() ? leaves(r.subRows as R<T>[]) : [r]));
 
-const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-
 function compute(spec: TotalSpec, values: unknown[], rows: unknown[]): unknown {
   return typeof spec === "function" ? spec(rows) : aggregate(spec, values);
 }
@@ -74,7 +72,7 @@ export function Totals<T extends RowData>({
         const value = server !== undefined ? server : compute(meta.total!, rows.map((r) => r.getValue(colId)), rows.map((r) => r.original));
         if (value === undefined || value === null) return null;
         if (meta.totalFormat) return meta.totalFormat(value);
-        return typeof value === "number" ? fmt.format(value) : String(value);
+        return typeof value === "number" ? locale.formatNumber(value) : String(value);
       };
       return { scope: s, cell };
     });

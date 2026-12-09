@@ -1,13 +1,13 @@
 "use client";
 
 import { useId } from "react";
+import { defaultLocale } from "./locale";
 
 export type ChartType = "bar" | "line" | "pie";
 export interface ChartSeries { name: string; values: number[] }
 
 const PALETTE = ["#4f46e5", "#059669", "#d97706", "#dc2626", "#0891b2", "#7c3aed", "#db2777", "#65a30d"];
 const color = (i: number) => `var(--tenag-chart-${(i % 8) + 1}, ${PALETTE[i % 8]})`;
-const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 function niceMax(v: number): number {
   if (v <= 0) return 1;
@@ -17,8 +17,10 @@ function niceMax(v: number): number {
 }
 
 /** Dependency-free SVG chart: bar, line or pie. Themeable with --tenag-chart-1..8. */
-export function Chart({ type, categories, series, width = 560, height = 300, title }: {
+export function Chart({ type, categories, series, width = 560, height = 300, title, formatNumber = defaultLocale.formatNumber }: {
   type: ChartType; categories: string[]; series: ChartSeries[]; width?: number; height?: number; title?: string;
+  /** Formats values on the axis and in tooltips. Default: `defaultLocale.formatNumber`. */
+  formatNumber?: (value: number) => string;
 }) {
   const id = useId();
   const label = title ?? `${type} chart of ${series.map((s) => s.name).join(", ")}`;
@@ -48,7 +50,7 @@ export function Chart({ type, categories, series, width = 560, height = 300, tit
             const d = values.length === 1 || a >= Math.PI * 2 - 1e-9
               ? `M${cx - r},${cy}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0`
               : `M${cx},${cy}L${x0},${y0}A${r},${r} 0 ${a > Math.PI ? 1 : 0},1 ${x1},${y1}Z`;
-            return <path key={i} d={d} fill={color(i)} stroke="var(--tenag-color-bg, #fff)" strokeWidth="1"><title>{`${categories[i]}: ${fmt.format(v)} (${Math.round((v / total) * 100)}%)`}</title></path>;
+            return <path key={i} d={d} fill={color(i)} stroke="var(--tenag-color-bg, #fff)" strokeWidth="1"><title>{`${categories[i]}: ${formatNumber(v)} (${Math.round((v / total) * 100)}%)`}</title></path>;
           })}
         </svg>
         {legend}
@@ -73,7 +75,7 @@ export function Chart({ type, categories, series, width = 560, height = 300, tit
         {ticks.map((t, i) => (
           <g key={i}>
             <line x1={m.l} x2={width - m.r} y1={y(t)} y2={y(t)} stroke="var(--tenag-color-border, #e5e7eb)" />
-            <text x={m.l - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="var(--tenag-color-text-muted, #6b7280)">{fmt.format(t)}</text>
+            <text x={m.l - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="var(--tenag-color-text-muted, #6b7280)">{formatNumber(t)}</text>
           </g>
         ))}
         {categories.map((c, i) => (
@@ -84,7 +86,7 @@ export function Chart({ type, categories, series, width = 560, height = 300, tit
               const bw = (band * 0.8) / series.length;
               return s.values.map((v, i) => (
                 <rect key={`${si}-${i}`} x={m.l + band * i + band * 0.1 + bw * si} y={Math.min(y(v), y(0))} width={Math.max(1, bw - 1)} height={Math.abs(y(v) - y(0))} fill={color(si)}>
-                  <title>{`${s.name} · ${categories[i]}: ${fmt.format(v)}`}</title>
+                  <title>{`${s.name} · ${categories[i]}: ${formatNumber(v)}`}</title>
                 </rect>
               ));
             })
@@ -92,7 +94,7 @@ export function Chart({ type, categories, series, width = 560, height = 300, tit
               <g key={si}>
                 <polyline fill="none" stroke={color(si)} strokeWidth="2" points={s.values.map((v, i) => `${m.l + band * i + band / 2},${y(v)}`).join(" ")} />
                 {s.values.map((v, i) => (
-                  <circle key={i} cx={m.l + band * i + band / 2} cy={y(v)} r="3" fill={color(si)}><title>{`${s.name} · ${categories[i]}: ${fmt.format(v)}`}</title></circle>
+                  <circle key={i} cx={m.l + band * i + band / 2} cy={y(v)} r="3" fill={color(si)}><title>{`${s.name} · ${categories[i]}: ${formatNumber(v)}`}</title></circle>
                 ))}
               </g>
             ))}

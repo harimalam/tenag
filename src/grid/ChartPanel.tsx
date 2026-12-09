@@ -31,7 +31,7 @@ export function ChartPanel({ headers, rows, locale, onClose }: {
           ))}
           <button ref={closeBtn} type="button" className="tenag__btn" onClick={onClose}>{locale.close}</button>
         </div>
-        {data ? <Chart type={type} categories={data.categories} series={data.series} /> : <p>{locale.noChartData}</p>}
+        {data ? <Chart type={type} categories={data.categories} series={data.series} formatNumber={locale.formatNumber} /> : <p>{locale.noChartData}</p>}
       </div>
     </div>
   );

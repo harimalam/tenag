@@ -76,7 +76,7 @@ export function GridCell<T extends RowData>({
       content = null;
     } else {
       const v = aggregate(meta.aggregation, cell.row.getLeafRows().map((r) => r.getValue(cell.column.id)));
-      content = v === undefined ? null : <span className="tenag__agg">{Number.isInteger(v) ? v : v.toFixed(2)}</span>;
+      content = v === undefined ? null : <span className="tenag__agg">{locale.formatNumber(v)}</span>;
     }
   } else if (isEditing && g) {
     content = (

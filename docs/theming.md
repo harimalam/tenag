@@ -79,6 +79,15 @@ import { defaultLocale } from "tenag-grid";
 
 `defaultLocale` lists every key (`GridLocale`), including the screen-reader labels (checkboxes, drag handles, expand buttons, pager, advanced filter fields) and the number editor's error. `advOperators` maps advanced-filter operators to names; operators you leave out stay in English. Translations are a great first contribution.
 
+Numbers in totals, group rows, the status bar, the pager and charts go through `locale.formatNumber` (default: `en-US`, up to two decimals). For example, Indian digit grouping:
+
+```tsx
+const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+<DataGrid locale={{ formatNumber: (n) => inr.format(n) }} ... />
+```
+
+A column's `meta.totalFormat` still wins for its own total.
+
 ## Overlays and messages
 
 `loading`, `loadingOverlay`, `emptyOverlay` and `emptyMessage` customise the loading and empty states.

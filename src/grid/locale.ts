@@ -92,7 +92,11 @@ export interface GridLocale {
   advValueTo: string;
   /** Advanced filter operator names. Missing entries fall back to English. */
   advOperators: Partial<Record<AdvOp, string>>;
+  /** Formats numbers in totals, group rows, the status bar, the pager and charts. */
+  formatNumber: (value: number) => string;
 }
+
+const EN_NUMBER = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 export const defaultLocale: GridLocale = {
   loading: "Loading…",
@@ -181,4 +185,5 @@ export const defaultLocale: GridLocale = {
   advValue: "Value",
   advValueTo: "Value to",
   advOperators: OP_LABEL,
+  formatNumber: (value) => EN_NUMBER.format(value),
 };

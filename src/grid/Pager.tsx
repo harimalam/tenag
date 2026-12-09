@@ -19,7 +19,7 @@ export function Pager<T extends RowData>({
           {pageSizes.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </label>
-      <span className="tenag__pager-range">{from}–{to} {locale.of} {total.toLocaleString()}</span>
+      <span className="tenag__pager-range">{from}–{to} {locale.of} {locale.formatNumber(total)}</span>
       <button className="tenag__btn" aria-label={locale.first} disabled={!table.getCanPreviousPage()} onClick={() => table.firstPage()}>«</button>
       <button className="tenag__btn" aria-label={locale.previous} disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>‹</button>
       <span>{locale.page} {pageIndex + 1} {locale.of} {Math.max(1, table.getPageCount())}</span>

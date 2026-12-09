@@ -15,7 +15,6 @@ export interface StatusBarOptions {
 
 type R<T extends RowData> = Row<GridFeatures, T>;
 const leaves = <T extends RowData>(list: R<T>[]): R<T>[] => list.flatMap((r) => (r.getIsGrouped() ? leaves(r.subRows as R<T>[]) : [r]));
-const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 export function StatusBar<T extends RowData>({
   table, locale, options, serverRowCount,
@@ -31,9 +30,9 @@ export function StatusBar<T extends RowData>({
 
   return (
     <div className="tenag__status" role="group" aria-label={locale.statusBar}>
-      <span>{locale.statusRows}: <b>{fmt.format(filtered.length)}</b>{filtered.length !== total ? ` ${locale.statusOf} ${fmt.format(total)}` : ""}</span>
-      {selected.length > 0 && <span>{locale.statusSelected}: <b>{fmt.format(selected.length)}</b></span>}
-      {sum !== undefined && <span>{header}: <b>{format ? format(sum) : fmt.format(sum)}</b></span>}
+      <span>{locale.statusRows}: <b>{locale.formatNumber(filtered.length)}</b>{filtered.length !== total ? ` ${locale.statusOf} ${locale.formatNumber(total)}` : ""}</span>
+      {selected.length > 0 && <span>{locale.statusSelected}: <b>{locale.formatNumber(selected.length)}</b></span>}
+      {sum !== undefined && <span>{header}: <b>{format ? format(sum) : locale.formatNumber(sum)}</b></span>}
     </div>
   );
 }

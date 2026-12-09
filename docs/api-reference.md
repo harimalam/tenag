@@ -19,7 +19,7 @@ Required: `data: T[]`, `columns: GridColumnDef<T>[]` (TanStack column defs; `Gri
 - `height?: number | string`: viewport height. Needed for scrolling/virtualization.
 - `rowHeight?: number`, `overscan?: number`, `striped?: boolean`, `className?`, `classNames?: { root, header, headerCell, toolbar, row, cell }`.
 - `loading?: boolean`, `loadingOverlay?: ReactNode`, `emptyOverlay?: ReactNode`, `emptyMessage?: string`.
-- `locale?: Partial<GridLocale>`: override any UI string (see `defaultLocale`).
+- `locale?: Partial<GridLocale>`: override any UI string (see `defaultLocale`) and `formatNumber(n)`, used for totals, group rows, the status bar, the pager and charts.
 - `dir?: "ltr" | "rtl"`. `printLayout?: boolean` renders all rows (no virtualization) for printing.
 - `animate?: boolean` (default true; honours prefers-reduced-motion).
 
