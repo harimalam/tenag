@@ -33,22 +33,46 @@ export function applyCellEdit<T>(row: T, edit: Pick<CellEditEvent<T>, "columnId"
 
 export type ParsedCellText = { ok: true; value: unknown } | { ok: false };
 
+/** Plain decimal notation only: no "Infinity", hex ("0x10"), binary or thousands separators. */
+const DECIMAL = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+/** An ISO calendar day, optionally followed by a time and offset that a date column does not keep. */
+const ISO_DAY = /^(\d{4}-\d{2}-\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/i;
+const CHECKBOX_TEXT: Record<string, boolean> = { true: true, yes: true, 1: true, false: false, no: false, 0: false };
+
+/** Number typed or pasted into a number cell: null when blank, NaN when it is not a finite decimal number. */
+export function parseNumberText(text: string): number | null {
+  const t = text.trim();
+  if (t === "") return null;
+  const n = Number(t);
+  return DECIMAL.test(t) && Number.isFinite(n) ? n : Number.NaN;
+}
+
 /**
  * Turn pasted text into the value the column's editor would produce, so a paste cannot store what the editor would
- * refuse: numbers must parse, dates become "YYYY-MM-DD", select columns accept only one of their options (by value or
- * label), and `validate` gets the last word. Blank text clears number and date cells like Delete does.
+ * refuse; text that does not fit is rejected and the cell is left as it was.
+ *
+ * - number: a finite decimal number ("1.5", "-2", "1e3"); blank clears the cell to null.
+ * - date: an ISO day, "YYYY-MM-DD", stored as such. A time after it ("2024-01-02 09:30", what the grid copies from a
+ *   date-time cell) is dropped, since date cells hold days. Other formats ("01/02/2024") are rejected because their
+ *   day/month order is ambiguous. Blank clears the cell to null.
+ * - checkbox: true/yes/1 or false/no/0 (any case); blank clears to false.
+ * - select: one of the options, by value or label.
+ * - `validate` gets the last word.
  */
 export function parseCellText(meta: ColumnMetaOptions, text: string, row: unknown): ParsedCellText {
   const t = text.trim();
   let value: unknown = text;
   if (meta.editor === "number") {
-    value = t === "" ? null : Number(t);
+    value = parseNumberText(t);
     if (Number.isNaN(value)) return { ok: false };
   } else if (meta.editor === "date") {
-    value = t === "" ? null : dayKey(t);
+    const day = ISO_DAY.exec(t)?.[1];
+    value = t === "" ? null : day ? dayKey(day) : "";
     if (value === "") return { ok: false };
   } else if (meta.editor === "checkbox") {
-    value = /^(true|1|yes)$/i.test(t);
+    const key = t.toLowerCase();
+    if (key !== "" && !(key in CHECKBOX_TEXT)) return { ok: false };
+    value = CHECKBOX_TEXT[key] ?? false;
   } else if (meta.editor === "select" && meta.options) {
     const option = meta.options.map((o) => (typeof o === "string" ? { label: o, value: o } : o)).find((o) => o.value === t || o.label === t);
     if (!option) return { ok: false };

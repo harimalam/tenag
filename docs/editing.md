@@ -57,7 +57,15 @@ Ctrl+Z and Ctrl+Y (or `api.undo()` / `api.redo()`) replay edits through `onCellE
 - **Paste**: Ctrl+V pastes a block into editable cells. A single value fills the whole selection.
 - **Delete** clears editable cells in the range.
 
-Pasted text is converted the way the column's editor converts input: `number` columns need a number, `date` columns a date (stored as `YYYY-MM-DD`), `select` columns one of their `options` (by value or label), and `validate` must accept the value; cells whose text does not fit are skipped. Delete leaves `null` in number and date cells, `false` in checkbox cells and `""` elsewhere, unless `validate` refuses an empty value.
+Pasted text is converted the way the column's editor converts input, and cells whose text does not fit are skipped (left unchanged, with no `onCellEdit`):
+
+- `number`: a plain decimal number (`1.5`, `-2`, `1e3`). `Infinity`, hex such as `0x10` and thousands separators are skipped.
+- `date`: an ISO day, `YYYY-MM-DD`, stored as that string. A time after the day (`2024-01-02 09:30`, which is what the grid copies from a date-time cell) is dropped. Other formats such as `01/02/2024` are skipped, because day and month order is ambiguous.
+- `checkbox`: `true`, `yes`, `1` or `false`, `no`, `0` (any case); anything else is skipped.
+- `select`: one of the column's `options`, by value or label.
+- `validate` must accept the value.
+
+Blank text clears a cell the way Delete does. Delete leaves `null` in number and date cells, `false` in checkbox cells and `""` elsewhere. If the column's `validate` rejects that empty value (a required field, for example), Delete leaves the cell unchanged and no `onCellEdit` is sent.
 - **Fill handle**: drag the square at the corner of the selection to continue number series (1, 2 → 3, 4, 5) or repeat text.
 
 ## Optimistic saves

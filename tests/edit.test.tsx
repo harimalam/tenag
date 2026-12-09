@@ -130,6 +130,20 @@ describe("pasted text", () => {
     expect(parseCellText({ validate: (v) => (v === "" ? "Required" : null) }, "", {})).toEqual({ ok: false });
     expect(parseCellText({}, "  spaced  ", {})).toEqual({ ok: true, value: "  spaced  " });
   });
+  it("accepts only finite decimal numbers", () => {
+    for (const ok of ["1.5", "-2", "+3", ".5", "1e3", "2E-2"]) expect(parseCellText({ editor: "number" }, ok, {})).toEqual({ ok: true, value: Number(ok) });
+    for (const bad of ["Infinity", "-Infinity", "1e400", "0x10", "0b11", "1,000", "1.2.3", "NaN"]) expect(parseCellText({ editor: "number" }, bad, {})).toEqual({ ok: false });
+  });
+  it("rejects checkbox text that is neither true nor false", () => {
+    for (const t of ["true", "YES", "1"]) expect(parseCellText({ editor: "checkbox" }, t, {})).toEqual({ ok: true, value: true });
+    for (const t of ["false", "No", "0", ""]) expect(parseCellText({ editor: "checkbox" }, t, {})).toEqual({ ok: true, value: false });
+    for (const t of ["maybe", "y", "2"]) expect(parseCellText({ editor: "checkbox" }, t, {})).toEqual({ ok: false });
+  });
+  it("reads ISO days only, dropping a time after the day", () => {
+    expect(parseCellText({ editor: "date" }, "2024-01-02 09:30", {})).toEqual({ ok: true, value: "2024-01-02" });
+    expect(parseCellText({ editor: "date" }, "2024-01-02T23:30:00-05:00", {})).toEqual({ ok: true, value: "2024-01-02" });
+    for (const bad of ["01/02/2024", "Jan 2 2024", "2024-02-30", "2024-01-02 later"]) expect(parseCellText({ editor: "date" }, bad, {})).toEqual({ ok: false });
+  });
   it("clears cells to an empty value of the column's type", () => {
     expect([emptyCellValue({ editor: "number" }), emptyCellValue({ editor: "date" }), emptyCellValue({ editor: "checkbox" }), emptyCellValue({})]).toEqual([null, null, false, ""]);
   });

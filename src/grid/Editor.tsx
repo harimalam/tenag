@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useGridLocale } from "./context";
 import { dayKey } from "./dates";
+import { parseNumberText } from "./edit";
 import type { ColumnMetaOptions } from "./filters";
 
 interface Props {
@@ -40,7 +41,7 @@ export function CellEditor({ value, initial, meta, row, label, onCommit, onCance
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const parse = (): unknown => {
-    if (type === "number") return draft.trim() === "" ? null : Number(draft);
+    if (type === "number") return parseNumberText(draft);
     if (type === "date") return draft === "" ? null : draft;
     return draft;
   };
