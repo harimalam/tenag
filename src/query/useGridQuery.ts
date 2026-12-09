@@ -138,6 +138,7 @@ export interface UseOptimisticCellEditOptions<T> {
 export function useOptimisticCellEdit<T>(opts: UseOptimisticCellEditOptions<T>) {
   const { queryKey, getRowId, mutationFn, applyEdit, invalidate = true } = opts;
   const client = useQueryClient();
+  const warned = useRef(new Set<string>());
   const canPatch = (edit: CellEditEvent<T>) => !!applyEdit || !!edit.field;
   const patch = (edit: CellEditEvent<T>, value: unknown, unlessReplaced = false) => {
     const next = { ...edit, newValue: value };
@@ -152,7 +153,11 @@ export function useOptimisticCellEdit<T>(opts: UseOptimisticCellEditOptions<T>) 
     onMutate: async (edit: CellEditEvent<T>) => {
       await client.cancelQueries({ queryKey });
       if (canPatch(edit)) patch(edit, edit.newValue);
-      else console.warn(`[tenag] useOptimisticCellEdit: column "${edit.columnId}" has no accessorKey; pass applyEdit to show its edits before the save completes.`);
+      else if (!warned.current.has(edit.columnId)) {
+        // once per column: a paste or fill sends one edit per cell
+        warned.current.add(edit.columnId);
+        console.warn(`[tenag] useOptimisticCellEdit: column "${edit.columnId}" has no accessorKey; pass applyEdit to show its edits before the save completes.`);
+      }
     },
     onError: (_e, edit) => {
       // with a custom applyEdit the field cannot be read back, so the old value is restored as is

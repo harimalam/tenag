@@ -1,6 +1,6 @@
 import { fireEvent, render, renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { DataGrid, applyCellEdit, type CellEditEvent, type GridColumnDef } from "../src";
 import { emptyCellValue, parseCellText } from "../src/grid/edit";
 import { updateCachedRow, useOptimisticCellEdit } from "../src/query";
@@ -88,6 +88,18 @@ describe("useOptimisticCellEdit", () => {
     act(() => result.current.onCellEdit(edit({})));
     await waitFor(() => expect(cached()[0]!.address.city).toBe("Mumbai"));
     expect(cached()[0]).not.toHaveProperty("address_city");
+  });
+
+  it("warns once per column that has no accessorKey, and still saves every edit", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    onTestFinished(() => warn.mockRestore());
+    const mutationFn = vi.fn(async () => ({}));
+    const { result, cached, settled } = setup(mutationFn);
+    for (const rowId of ["1", "2", "1"]) act(() => result.current.onCellEdit(edit({ rowId, columnId: "label", field: undefined })));
+    await settled();
+    expect(mutationFn).toHaveBeenCalledTimes(3);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(cached()).toEqual(people);
   });
 
   it("rolls back only the failed cell, keeping edits made meanwhile", async () => {
