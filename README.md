@@ -131,14 +131,27 @@ safe in Server Components) and `tenag-grid/styles.css`.
 
 tenAG is built in the open and **contributions of every size are welcome**: bug reports, docs fixes, tests, new features.
 
+### How pull requests work here
+
+**One pull request = one bug fix or one feature.** Pick a single thing, fix it, and open a PR for just that.
+Please don't bundle several fixes or features into one PR, even when they are related. Small, focused PRs get reviewed and merged faster, are easier to test, and are simple to revert if something goes wrong.
+
+1. 🔎 **Pick one thing.** Choose an issue (look for `good first issue`) or open one for the bug or feature you want to work on. Say you are working on it so nobody duplicates the effort.
+2. 🌿 **Branch from `main`** with a clear name: `fix/date-filter-timezone`, `feat/column-pinning-menu`, `docs/server-data-example`.
+3. 🛠️ **Make the change**, keeping to that one thing. Found another bug on the way? Open a separate issue or PR for it.
+4. 🧪 **Add a test.** For a bug fix, the test should fail without your change and pass with it.
+5. ✅ **Run the checks:** `pnpm typecheck && pnpm test && pnpm build`.
+6. 📬 **Open the PR** and fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Describe the one change, why it is needed, and how to test it.
+7. 🔁 **Respond to review.** A maintainer will review it; push follow-up commits to the same branch.
+
+### Other ways to help
+
 - 🐛 Found a bug? [Open an issue](https://github.com/harimalam/tenag/issues/new/choose) with a minimal reproduction.
 - 💡 Have an idea? Start a feature request so we can agree on the API first.
-- 🔧 Want to code? Read [CONTRIBUTING.md](CONTRIBUTING.md), fork, branch, add tests, open a pull request.
 - 🔒 Found a vulnerability? See [SECURITY.md](SECURITY.md).
 - 📜 Everyone is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Good first contributions: translations of `locale` strings, extra recipes, edge-case tests, accessibility checks, and
-the items listed under "not included" in the [FAQ](docs/faq.md).
+Good first contributions: translations of `locale` strings, extra recipes, edge-case tests, accessibility checks, and the items listed under "not included" in the [FAQ](docs/faq.md). Full details are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🗺️ Roadmap
 
