@@ -2,7 +2,7 @@
 
 All notable changes to `tenag-grid`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (while on 0.x, a minor release may change behaviour).
 
-## Unreleased (0.2.0)
+## 0.2.0 - 2026-12-09
 
 ### Behaviour changes
 
