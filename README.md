@@ -153,6 +153,14 @@ Please don't bundle several fixes or features into one PR, even when they are re
 
 Good first contributions: translations of `locale` strings, extra recipes, edge-case tests, accessibility checks, and the items listed under "not included" in the [FAQ](docs/faq.md). Full details are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## 👥 Contributors
+
+Thanks to everyone who has contributed to tenAG. This list updates automatically from GitHub.
+
+<a href="https://github.com/harimalam/tenag/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=harimalam/tenag" alt="tenAG contributors" />
+</a>
+
 ## 🗺️ Roadmap
 
 Built: everything in the table above. Open for contributors: server-side grouping and aggregation, a tool-panel
