@@ -1,6 +1,6 @@
-# Contributing to tenag
+# Contributing to tenAG
 
-Thanks for helping! tenag is MIT licensed and open to contributions of every size: bug reports, docs, tests and features. By contributing you agree your work is released under the MIT license. Please read the [Code of Conduct](CODE_OF_CONDUCT.md).
+Thanks for helping! tenAG is MIT licensed and open to contributions of every size: bug reports, docs, tests and features. By contributing you agree your work is released under the MIT license. Please read the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Workflow
 
@@ -22,3 +22,5 @@ pnpm build       # tsup + sass -> dist/
 - New user-visible strings go in `src/grid/locale.ts`; new styling uses `--tenag-*` variables inside `@layer tenag`.
 - Update `README.md`, `llms-full.txt` and `AGENTS.md` when you add or change a prop.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
+
+Maintainers: see [RELEASING.md](RELEASING.md) for how releases are published.
