@@ -116,7 +116,7 @@ All return `{ query, gridProps }`; spread `gridProps` into `<DataGrid>` and also
 
 CSS variables (set on `:root`, `.dark`, `[data-theme="dark"]` or any ancestor): `--tenag-color-bg`, `-surface`, `-border`, `-text`, `-text-muted`, `-primary`, `-primary-contrast`, `-row-hover`, `-row-selected`, `-row-stripe`, `-focus`, `-danger`, `-success`; `--tenag-font-family`, `--tenag-font-size`, `--tenag-radius`, `--tenag-row-height`, `--tenag-header-height`, `--tenag-cell-padding-x`, `--tenag-anim-duration`; charts `--tenag-chart-1` … `--tenag-chart-8`.
 `createTheme({ colorPrimary, rowHeight, ... })` returns a style object of `--tenag-*` variables; `<ThemeProvider theme={…}>` applies it to a wrapper div. `densities` has presets.
-Styles live in `@layer tenag`, so Tailwind utilities (via `className`/`classNames`) win without `!important`.
+Styles live in `@layer tenag`, so unlayered CSS wins without `!important`. With Tailwind v4 declare `@layer theme, base, tenag, components, utilities;` before importing `tailwindcss` so utilities (via `className`/`classNames`) win too; Tailwind v3 utilities always win.
 
 ## DOM and test hooks
 

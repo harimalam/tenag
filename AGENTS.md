@@ -50,7 +50,7 @@ Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf
 - **`rowDrag`** is disabled while sorting or filters are active; reorder your own array in `onRowReorder`.
 - **Cell/column renderers** use TanStack's `cell: ({ getValue, row }) => ...`. `row.original` is your data object.
 - **Column ids:** `accessorKey` doubles as the column id. For `accessorFn` columns you must set `id`.
-- **Tailwind:** styles are in `@layer tenag`, so Tailwind utilities passed through `className` / `classNames` override them. Do not use `!important`.
+- **Tailwind:** styles are in `@layer tenag`. With Tailwind v4, put `@layer theme, base, tenag, components, utilities;` before `@import "tailwindcss"` in the global CSS, or the grid's rules beat utilities passed through `className` / `classNames`. Tailwind v3 utilities always win. Do not use `!important`.
 - **Do not wrap the grid in an element with `overflow: hidden` and no height**; give the grid its own `height`.
 - **Imports:** `import { DataGrid } from "tenag-grid"`; hooks from `"tenag-grid/query"`; theme from `"tenag-grid/theme"`. There is no default export.
 - **Types:** `GridColumnDef<Row>`, `DataGridProps<Row>`, `GridApi`, `GridState`, `CellEditEvent<Row>`, `GridLocale`.

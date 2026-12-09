@@ -20,7 +20,7 @@ Exports the filtered and sorted rows. Options:
 | `separator` | `,` | field separator |
 | `sanitizeFormulas` | true | prefix `'` to text starting with `= + - @` so spreadsheets do not run it |
 
-A UTF-8 byte-order mark is written so Excel reads accents correctly. Group rows and full-width rows are skipped; tree rows are flattened.
+A UTF-8 byte-order mark is written so Excel reads accents correctly. Group rows and full-width rows are skipped; tree rows are flattened. `Date` values are written in the viewer's local time, as the cells show them: `2024-01-02`, or `2024-01-02 09:30:00` when they have a time of day.
 
 ## Excel (.xlsx)
 
@@ -30,7 +30,7 @@ const bytes = ref.current.getXlsx({ sheetName: "Orders" }); // Uint8Array
 ref.current.exportXlsx();
 ```
 
-A real `.xlsx` written by a small built-in writer with no dependency: numbers stay numbers, dates become Excel dates, headers are bold. `buildXlsx` is exported for custom use.
+A real `.xlsx` written by a small built-in writer with no dependency: numbers stay numbers, dates become Excel dates (local wall-clock time, date-and-time format when they have a time of day), headers are bold. Sheet names are made valid for Excel (characters such as `/ : [ ]` become `_`, at most 31 characters). `buildXlsx` is exported for custom use.
 
 ## Saved views
 

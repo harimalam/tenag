@@ -1,7 +1,8 @@
 @use "sass:meta";
 @use "tokens";
 
-// Low-priority layer: Tailwind utilities and project CSS win without !important.
+// Low-priority layer: unlayered project CSS wins without !important; Tailwind v4 utilities win once the app declares
+// `tenag` before `utilities` (docs/theming.md#tailwind).
 @layer tenag {
   :root, .tenag-theme { @include tokens.tokens; }
   .dark, [data-theme="dark"] { @include tokens.dark-tokens; }

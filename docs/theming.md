@@ -50,7 +50,21 @@ Add the class `dark` or the attribute `data-theme="dark"` on any ancestor:
 
 ## Tailwind
 
-Because the styles are in `@layer tenag`, Tailwind utilities passed through `className` or `classNames` override them without `!important`. Point tokens at your Tailwind theme:
+The styles are in `@layer tenag`. Cascade layers rank by the order in which they are first declared, and unlayered CSS beats every layer:
+
+- **Tailwind v4** puts utilities in `@layer utilities`, declared when you import `tailwindcss`. Declare `tenag` before `utilities` so utilities passed through `className` or `classNames` override the grid without `!important`. Without this line, importing `tenag-grid/styles.css` after Tailwind makes the grid's rules win over your utilities.
+
+  ```css
+  /* app/globals.css */
+  @layer theme, base, tenag, components, utilities;
+  @import "tailwindcss";
+  @import "tenag-grid/styles.css";
+  ```
+
+- **Tailwind v3** utilities are not in a cascade layer, so they always win.
+- Your own unlayered CSS always wins.
+
+Point tokens at your Tailwind theme:
 
 ```css
 :root { --tenag-color-primary: var(--color-indigo-600); }
