@@ -2,6 +2,11 @@
  * Dates as the user sees them. A cell shows a Date in the viewer's time zone, so filtering, editing and exporting
  * must use that same local calendar day and clock; going through UTC (`toISOString`) moves them a day for anyone
  * east or west of Greenwich.
+ *
+ * One exception: a Date at exactly UTC midnight that is not local midnight is read as a date-only value in UTC
+ * (`new Date("2024-01-02")`, or an ISO date from a server), so it keeps its calendar day and gets no time of day.
+ * A real timestamp that falls exactly on UTC midnight is treated the same way; pass such values with a time zone
+ * offset you control, or format them yourself.
  */
 
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -33,27 +38,55 @@ export function toDate(value: unknown): Date | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
-/** "YYYY-MM-DD" of the local calendar day, or "" when the value is not a date. */
-export function dayKey(value: unknown): string {
-  const d = toDate(value);
-  return d ? `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "";
+interface WallClock {
+  year: number;
+  /** 0-based, like `Date#getMonth`. */
+  month: number;
+  day: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  ms: number;
 }
 
-export const hasTimeOfDay = (d: Date) => d.getHours() !== 0 || d.getMinutes() !== 0 || d.getSeconds() !== 0 || d.getMilliseconds() !== 0;
+const isUtcMidnight = (d: Date) => d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0;
+const isLocalMidnight = (d: Date) => d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0;
+
+/** The calendar day and clock a Date stands for (see the note at the top of this file). */
+function wallClock(d: Date): WallClock {
+  if (isUtcMidnight(d) && !isLocalMidnight(d)) {
+    return { year: d.getUTCFullYear(), month: d.getUTCMonth(), day: d.getUTCDate(), hours: 0, minutes: 0, seconds: 0, ms: 0 };
+  }
+  return {
+    year: d.getFullYear(), month: d.getMonth(), day: d.getDate(),
+    hours: d.getHours(), minutes: d.getMinutes(), seconds: d.getSeconds(), ms: d.getMilliseconds(),
+  };
+}
+
+const formatDay = (c: WallClock) => `${pad(c.year, 4)}-${pad(c.month + 1)}-${pad(c.day)}`;
+const hasClock = (c: WallClock) => c.hours !== 0 || c.minutes !== 0 || c.seconds !== 0 || c.ms !== 0;
+
+/** "YYYY-MM-DD" of the value's calendar day, or "" when the value is not a date. */
+export function dayKey(value: unknown): string {
+  const d = toDate(value);
+  return d ? formatDay(wallClock(d)) : "";
+}
+
+export const hasTimeOfDay = (d: Date) => hasClock(wallClock(d));
 
 /**
- * Text for CSV and the clipboard, in local time so it matches the cell: "YYYY-MM-DD" at midnight,
+ * Text for CSV and the clipboard, in the wall-clock time the cell stands for: "YYYY-MM-DD" at midnight,
  * otherwise "YYYY-MM-DD HH:mm:ss" (with ".sss" only when there are milliseconds). Spreadsheets read both as dates.
  */
 export function formatDateText(d: Date): string {
-  const day = dayKey(d);
-  if (!hasTimeOfDay(d)) return day;
-  const ms = d.getMilliseconds();
-  return `${day} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${ms ? `.${pad(ms, 3)}` : ""}`;
+  const c = wallClock(d);
+  const day = formatDay(c);
+  if (!hasClock(c)) return day;
+  return `${day} ${pad(c.hours)}:${pad(c.minutes)}:${pad(c.seconds)}${c.ms ? `.${pad(c.ms, 3)}` : ""}`;
 }
 
-/** Excel serial number (days since 1899-12-30) of the local wall-clock time. Excel dates carry no time zone. */
+/** Excel serial number (days since 1899-12-30) of the wall-clock time. Excel dates carry no time zone. */
 export function excelSerial(d: Date): number {
-  const wallClock = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds());
-  return wallClock / MS_PER_DAY + EXCEL_EPOCH_OFFSET;
+  const c = wallClock(d);
+  return Date.UTC(c.year, c.month, c.day, c.hours, c.minutes, c.seconds, c.ms) / MS_PER_DAY + EXCEL_EPOCH_OFFSET;
 }

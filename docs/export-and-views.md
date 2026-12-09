@@ -20,7 +20,7 @@ Exports the filtered and sorted rows. Options:
 | `separator` | `,` | field separator |
 | `sanitizeFormulas` | true | prefix `'` to text starting with `= + - @` so spreadsheets do not run it |
 
-A UTF-8 byte-order mark is written so Excel reads accents correctly. Group rows and full-width rows are skipped; tree rows are flattened. `Date` values are written in the viewer's local time, as the cells show them: `2024-01-02`, or `2024-01-02 09:30:00` when they have a time of day.
+A UTF-8 byte-order mark is written so Excel reads accents correctly. Group rows and full-width rows are skipped; tree rows are flattened. `Date` values are written in the viewer's local time, as the cells show them: `2024-01-02`, or `2024-01-02 09:30:00` when they have a time of day. A `Date` at exactly UTC midnight (what `new Date("2024-01-02")` and ISO dates from most servers produce) is read as a date-only value and keeps its calendar day in every time zone; the date filter and advanced filter read it the same way.
 
 ## Excel (.xlsx)
 
