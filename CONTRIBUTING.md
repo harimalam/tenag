@@ -10,6 +10,8 @@ Thanks for helping! tenAG is MIT licensed and open to contributions of every siz
 
 ## Setup
 
+Development needs Node 22 or newer and pnpm 12 (the published package itself runs on Node 20+).
+
 ```bash
 pnpm install
 pnpm typecheck   # tsc --noEmit
