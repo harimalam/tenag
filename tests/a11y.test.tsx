@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import axe from "axe-core";
 import { describe, it, expect } from "vitest";
 import { DataGrid, defaultLocale, type GridColumnDef, type GridLocale } from "../src";
@@ -84,6 +84,23 @@ describe("row numbering for assistive technology", () => {
     render(<DataGrid data={data} columns={flat} getRowId={(r) => r.id} pagination={{ pageSize: 2 }} pinnedTopRows={["0"]} />);
     // header 1 + pinned 1 + the other 4 rows
     expect(screen.getByRole("grid").getAttribute("aria-rowcount")).toBe("6");
+  });
+
+  it("counts a pinned row that the filter hides only once when paginated", async () => {
+    render(<DataGrid data={data} columns={columns} getRowId={(r) => r.id} filterable filterDebounce={0} pagination={{ pageSize: 2 }} pinnedTopRows={["0"]} />);
+    fireEvent.change(screen.getByLabelText("Filter Age"), { target: { value: ">2" } });
+    // 2 header rows + filter row + pinned row 0 (kept although filtered out) + rows 3 and 4
+    await waitFor(() => expect(screen.getByRole("grid").getAttribute("aria-rowcount")).toBe("6"));
+  });
+
+  it("counts the detail panels of the current page when paginated", () => {
+    const { container } = render(
+      <DataGrid data={data} columns={flat} getRowId={(r) => r.id} pagination={{ pageSize: 2 }} masterDetail={{ render: (r) => r.name, height: 40 }} />,
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: "Expand row" })[0]!);
+    // header 1, row 0, its detail panel, row 1
+    expect(indexes(container)).toEqual([1, 2, 3, 4]);
+    expect(screen.getByRole("grid").getAttribute("aria-rowcount")).toBe("7");
   });
 
   it("uses the server total", () => {

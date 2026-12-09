@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useState, type ForwardedRef, type ReactElement } from "react";
+import { forwardRef, useEffect, useMemo, useState, type ForwardedRef, type ReactElement } from "react";
 import type { Column, RowData } from "@tanstack/react-table";
 import type { GridFeatures } from "./features";
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
@@ -154,10 +154,21 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
   const totals = props.totals ? totalsModel(table, props.totals === true ? {} : props.totals) : null;
   const headerRowCount = headerGroups.length + (filterable ? 1 : 0);
   const pageOffset = pagination ? table.state.pagination.pageIndex * table.state.pagination.pageSize : 0;
+  const prePaginated = pagination && !props.serverSide ? table.getPrePaginatedRowModel() : null;
+  const rowPinning = table.state.rowPinning;
+  // Pinned rows stay in the row model (TanStack keepPinnedRows) but are numbered with the pinned groups. A pinned row
+  // can also be filtered out of the model, so subtracting topRows/bottomRows would undercount: count the model once
+  // per change instead of on every render.
+  const unpinnedRowCount = useMemo(() => {
+    if (!prePaginated) return 0;
+    const pinned = new Set([...(rowPinning.top ?? []), ...(rowPinning.bottom ?? [])]);
+    return pinned.size ? prePaginated.rows.reduce((n, r) => (pinned.has(r.id) ? n : n + 1), 0) : prePaginated.rows.length;
+  }, [prePaginated, rowPinning]);
+  // detail panels of the page are body rows too; those on other pages are not rendered and not counted
+  const detailRowsOnPage = props.masterDetail ? rows.length - table.getCenterRows().length : 0;
   const bodyRowCount = props.serverSide
     ? (props.rowCount ?? pageOffset + rows.length)
-    // pinned rows stay in the row model (TanStack keepPinnedRows) but are numbered with the pinned groups
-    : pagination ? table.getPrePaginatedRowModel().rows.filter((r) => !r.getIsPinned()).length : rows.length;
+    : prePaginated ? unpinnedRowCount + detailRowsOnPage : rows.length;
   const bodyBase = headerRowCount + topRows.length;
   const footerBase = bodyBase + bodyRowCount + bottomRows.length;
   const ariaRowCount = footerBase + (totals?.scopes.length ?? 0);
