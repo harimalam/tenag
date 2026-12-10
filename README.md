@@ -6,27 +6,30 @@
 npm package: `tenag-grid`.
 AG Grid-class features. MIT licensed. No license keys, no watermarks.
 
+<a href="https://harimalam.github.io/tenag/"><img alt="Try the live demo" src="https://img.shields.io/badge/%E2%96%B6%20%20TRY%20THE%20LIVE%20DEMO-7c3aed?style=for-the-badge&logo=githubpages&logoColor=white" height="44"></a>
+
+<sub>100,000 rows in your browser: sort, filter, edit, export to Excel. No install.</sub>
+
 [![npm version](https://img.shields.io/npm/v/tenag-grid?color=2563eb&logo=npm)](https://www.npmjs.com/package/tenag-grid)
-[![Live demo](https://img.shields.io/badge/demo-live-7c3aed?logo=githubpages&logoColor=white)](https://harimalam.github.io/tenag/)
 [![CI](https://github.com/harimalam/tenag/actions/workflows/ci.yml/badge.svg)](https://github.com/harimalam/tenag/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-16a34a)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/types-included-3178c6?logo=typescript&logoColor=white)](docs/api-reference.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-f97316)](CONTRIBUTING.md)
 
-[**Live demo**](https://harimalam.github.io/tenag/) · [Getting started](docs/getting-started.md) · [Documentation](docs/README.md) · [Recipes](docs/recipes.md) · [Contributing](CONTRIBUTING.md)
+[**▶ Live demo**](https://harimalam.github.io/tenag/) · [Getting started](docs/getting-started.md) · [Documentation](docs/README.md) · [Recipes](docs/recipes.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
 <div align="center">
 
-<a href="https://github.com/harimalam/tenag">
+<a href="https://harimalam.github.io/tenag/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/harimalam/tenag/main/docs/images/demo-dark.png">
     <img alt="tenAG data grid with 100,000 rows, custom cells, filters and Excel export, in light and dark themes" src="https://raw.githubusercontent.com/harimalam/tenag/main/docs/images/demo-light.png" width="860">
   </picture>
 </a>
 
-*100,000 rows, custom cell renderers, filters with operators, Excel export. The same grid in light and dark.*
+*100,000 rows, custom cell renderers, filters with operators, Excel export. The same grid in light and dark. **[Click to try it live →](https://harimalam.github.io/tenag/)***
 
 </div>
 

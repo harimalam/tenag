@@ -1,6 +1,6 @@
 {
   "name": "tenag-grid",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Free, themeable data grid for React and Next.js (tenAG) built on TanStack Table, Virtual and Query",
   "license": "MIT",
   "type": "module",

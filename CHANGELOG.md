@@ -2,6 +2,12 @@
 
 All notable changes to `tenag-grid`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (while on 0.x, a minor release may change behaviour).
 
+## 0.4.2 - 2026-12-10
+
+### Fixed
+
+- **Row checkboxes were squeezed narrower than the header one** (0.4.1 limited a cell's content to the width left inside its padding). Built-in columns (selection, row actions) are no longer wrapped, and checkboxes keep their 18px size.
+
 ## 0.4.1 - 2026-12-10
 
 ### Fixed

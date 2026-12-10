@@ -103,7 +103,9 @@ export function GridCell<T extends RowData>({
     );
   } else {
     // a block wrapper: a flex cell cannot draw "…" on text that is a direct child, a block can
-    content = <span className="tenag__ctext"><table.FlexRender cell={cell} /></span>;
+    const inner = <table.FlexRender cell={cell} />;
+    // built-in columns (selection, row actions) hold controls, not text: no clipping box around them
+    content = cell.column.id.startsWith("__") ? inner : <span className="tenag__ctext">{inner}</span>;
   }
 
   // tree / master-detail: indent and expand chevron in the first data column
