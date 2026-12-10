@@ -115,7 +115,7 @@ export function People({ people }: { people: Person[] }) {
 | 🧾 | **ERP essentials** | pinned totals footer (filtered, page, selected scopes), status bar, server-supplied totals |
 | 📤 | **Export & views** | CSV, real `.xlsx` (zero dependencies), saved views, state persistence, print layout |
 | 🌐 | **Server data** | `useGridQuery`, `useGridInfiniteQuery`, `useGridBlockQuery` (100k+ rows with skeletons), optimistic edits, row transactions |
-| 🎭 | **Polish** | CSS-only animations, `prefers-reduced-motion`, dark mode, RTL, i18n of every string |
+| 🎭 | **Polish** | Spring-eased animations (CSS plus [Motion](https://motion.dev)), `prefers-reduced-motion`, dark mode, RTL, i18n of every string |
 
 See the [feature guide](docs/README.md) for each area in detail.
 
@@ -134,6 +134,7 @@ See the [feature guide](docs/README.md) for each area in detail.
 | [Theming](docs/theming.md) | CSS variables, dark mode, Tailwind, density, RTL, i18n |
 | [API reference](docs/api-reference.md) | every prop, ref method and hook |
 | [Recipes](docs/recipes.md) | copy-paste solutions to common tasks |
+| [List pages guide](docs/list-pages.md) | build a search + table + pager page with the built-in pieces |
 | [FAQ and limits](docs/faq.md) | what's not included, migrating from AG Grid, troubleshooting |
 | [Usage guidance for AI assistants](docs/usage-guidance.md) | rules of thumb for code generators |
 

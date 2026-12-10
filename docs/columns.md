@@ -79,3 +79,29 @@ Group headers stay aligned with their leaves, including next to pinned columns.
 ## Header and cell customisation
 
 `classNames={{ headerCell, cell, row, header, toolbar, root }}` adds classes to each part. `rowClass(row)` adds classes from data. `striped` turns on zebra rows.
+
+## Row actions column
+
+`rowActionsColumn()` adds a "…" button to every row that opens an accessible menu. It cannot be sorted, filtered, moved or resized, and it is left out of CSV/Excel export.
+
+```tsx
+import { DataGrid, rowActionsColumn } from "tenag-grid";
+
+const columns = [
+  ...dataColumns,
+  rowActionsColumn<Test>({
+    items: (t) => [
+      { id: "edit", label: "Edit", onSelect: () => edit(t) },
+      { id: "archive", label: "Archive", onSelect: () => archive(t), separator: true, disabled: t.status === "Archived" },
+    ],
+  }),
+];
+```
+
+## A list page with the built-in toolbar
+
+You do not need your own search box, column picker or pager: `quickFilter` adds the search box, `columnChooser` the "Columns" button, and `pagination` the footer with "Rows" and "Page x of y". The per-column filter row is opt-in (`filterable`); leave it off for a clean list, or turn it on and exclude a column with `enableColumnFilter: false`.
+
+```tsx
+<DataGrid data={tests} columns={columns} getRowId={(t) => t.id} quickFilter columnChooser pagination={{ pageSize: 25 }} />
+```

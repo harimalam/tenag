@@ -76,7 +76,7 @@ Point tokens at your Tailwind theme:
 
 ## Animations
 
-`animate` (default `true`) turns on CSS transitions for sorting, filtering, reordering, row groups opening and columns hiding, resizing or moving. Animations are CSS only and respect `prefers-reduced-motion`. Set `animate={false}` to disable them.
+`animate` (default `true`) turns on CSS transitions for sorting, filtering, reordering, row groups opening and columns hiding, resizing or moving. Animations are CSS transitions on a spring curve (`--tenag-spring`, `--tenag-spring-duration`), plus [Motion](https://motion.dev) for rows that a sort pushes out of view. They respect `prefers-reduced-motion`. Set `animate={false}` to disable them.
 
 ## Right-to-left
 

@@ -7,6 +7,7 @@ tenAG is a free, MIT-licensed data grid for React and Next.js. Start with **Gett
 1. [Getting started](getting-started.md): install, set up Next.js, render a grid.
 2. [Columns](columns.md): define columns and turn on column features.
 3. [Recipes](recipes.md): copy-paste solutions.
+4. [List pages guide](list-pages.md): search, table, pager and row actions with the built-in pieces.
 
 ## Guides
 

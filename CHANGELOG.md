@@ -2,6 +2,16 @@
 
 All notable changes to `tenag-grid`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (while on 0.x, a minor release may change behaviour).
 
+## 0.4.0 - 2026-12-10
+
+### Added
+
+- **`rowActionsColumn()`**: a ready-made "…" actions column (accessible menu per row, not sortable/filterable/movable/exported).
+- **`ariaLabel` / `ariaLabelledBy`** props to name the grid for screen readers.
+- **Guide for list pages** (`docs/list-pages.md`).
+- **Cell content is centred on the row's middle line** even for custom renderers (status pills, icon buttons): children no longer get stray margins or a tall line box.
+- **Richer motion, with [Motion](https://motion.dev).** `motion` is now a dependency (about +30 kB gzipped in a bundle that uses nothing else from it). Rows that a sort or filter pushes out of the viewport slide away in the direction they went while fading, with a spring, instead of vanishing; rows that arrive rise in with a small stagger. Row moves, drop settles and rises use a spring curve with a slight overshoot (`--tenag-spring`, `--tenag-spring-duration`, default 450ms; `--tenag-row-move-duration` still overrides). Off with `animate={false}` and `prefers-reduced-motion`.
+
 ## 0.3.0 - 2026-12-10
 
 ### Behaviour changes
