@@ -136,6 +136,16 @@ export interface DataGridProps<T extends RowData> {
   rowCount?: number;
   /** Debounce (ms) for filter inputs. Default 250. */
   filterDebounce?: number;
+  /**
+   * Show the operator button (and its popup with a second AND/OR condition) next to each filter input. Default true.
+   * `false` gives plain inputs that use each column's default operator (contains, equals, on).
+   */
+  filterOperators?: boolean;
+  /**
+   * The box around the clicked cell. `"always"` (default), `"keyboard"` (only while navigating with the keyboard, so mouse clicks
+   * leave no box) or `"none"`. Keyboard navigation, copy and screen-reader focus work in every mode.
+   */
+  cellFocus?: "always" | "keyboard" | "none";
   /** Override any UI string. */
   locale?: Partial<GridLocale>;
   /** Rows pinned initially (by row id). */
@@ -191,7 +201,7 @@ export interface DataGridProps<T extends RowData> {
   virtualizeColumns?: boolean | "auto";
   /** Show the column chooser button. */
   columnChooser?: boolean;
-  /** Drag headers to reorder columns. */
+  /** Drag headers to reorder columns, like AG Grid. Default true; pass `false` to turn it off (or `meta.movable: false` on one column). */
   reorderableColumns?: boolean;
   striped?: boolean;
   loading?: boolean;

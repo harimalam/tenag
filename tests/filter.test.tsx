@@ -43,7 +43,7 @@ describe("filters", () => {
     fireEvent.change(screen.getByLabelText("Filter Age"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("Filter Active"), { target: { value: "" } });
     await waitFor(() => expect(names(container)).toHaveLength(3));
-    fireEvent.change(screen.getByLabelText("Filter Born"), { target: { value: "1985-06-20" } });
+    fireEvent.change(screen.getByLabelText("Filter Born"), { target: { value: "20/06/1985" } });
     await waitFor(() => expect(names(container)).toEqual(["Bob"]));
   });
 

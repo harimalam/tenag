@@ -33,12 +33,12 @@ export type { DataGridProps, DataGridClassNames, GridApi, GridColumnDef, GridSta
 function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: ForwardedRef<GridApi>) {
   const {
     height = 480, striped, loading, emptyMessage, className, classNames = {},
-    columnChooser, reorderableColumns, rowClass, onRowClick, autoRowHeight, rowDrag, onRowReorder, rowHeight = 40, fullWidthRows,
+    columnChooser, reorderableColumns = true, rowClass, onRowClick, autoRowHeight, rowDrag, onRowReorder, rowHeight = 44, fullWidthRows,
     csvExport, excelExport, views: viewsProp, advancedFilter: advancedProp, groupPanel, charts, dir, printLayout, animate = true, statusBar, contextMenu, columnMenu, loadingOverlay, emptyOverlay,
   } = props;
   const { table, rows, virtualizer, scrollRef, locale, interaction, api, colWindow, viewportWidth, sizeOf, entering, ghosts } = useGrid(props, ref);
   const { filterable, quickFilter, pagination, filterDebounce = 250 } = props;
-  const showToolbar = columnChooser || filterable || quickFilter || csvExport || excelExport || viewsProp || advancedProp || charts;
+  const showToolbar = columnChooser || quickFilter || csvExport || excelExport || viewsProp || advancedProp || charts;
   const viewStore = useGridViews(typeof viewsProp === "object" ? viewsProp.storageKey : undefined);
   const pageSizes = typeof pagination === "object" && pagination.pageSizes ? pagination.pageSizes : [10, 25, 50, 100];
   const headerGroups = table.getHeaderGroups();
@@ -135,6 +135,39 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
     const r = anchor.getBoundingClientRect();
     setMenu({ x: r.left, y: r.bottom + 2, items: viewsMenuItems(viewStore, locale, api), label: locale.views, returnTo: anchor });
   };
+  // Focus leaving the grid (a click or Tab outside) removes the cell highlight and any range, as in a spreadsheet.
+  // A window blur (switching tabs) keeps it, and so does an open editor, which commits on its own blur.
+  // mark which side content is scrolled under a pinned region, so its edge can show a shadow (DOM attribute, no re-render)
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let lastX = -1;
+    const apply = () => {
+      const x = Math.abs(el.scrollLeft);
+      const edges = [x > 0 && "start", x < el.scrollWidth - el.clientWidth - 1 && "end"].filter(Boolean).join(" ");
+      if (edges) el.dataset.edge = edges; else delete el.dataset.edge;
+    };
+    // vertical scrolling must stay cheap: only a sideways move (or a resize) needs the edges recomputed
+    const onScroll = () => {
+      const x = el.scrollLeft;
+      if (x === lastX) return;
+      lastX = x;
+      apply();
+    };
+    apply();
+    lastX = el.scrollLeft;
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(apply) : undefined;
+    ro?.observe(el);
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
+    return () => { el.removeEventListener("scroll", onScroll); ro?.disconnect(); };
+  }, [scrollRef]);
+
+  const releaseFocus = (e: React.FocusEvent<HTMLElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null) || !document.hasFocus() || interaction.editing) return;
+    interaction.setFocus(null);
+  };
+  const autoSizeColumn = (id: string) => api.autoSizeColumns([id]);
   const openColumnMenu = (column: Column<GridFeatures, T, unknown>, anchor: HTMLElement) => {
     const r = anchor.getBoundingClientRect();
     setMenu({ x: r.left, y: r.bottom + 2, items: columnMenuItems(column, locale, api), label: locale.columnMenu, returnTo: anchor });
@@ -199,9 +232,9 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
         render={(region, w) =>
           windowed(regionGroups[region][level]?.headers ?? [], (h) => h.getSize(), w, (h) =>
             reorder ? (
-              <SortableHeaderCell key={h.id} table={table} header={h} className={classNames.headerCell} colEnter={colEnter.has(h.column.id)} settle={settle?.id === h.column.id ? settle : null} onMenu={columnMenu ? openColumnMenu : undefined} />
+              <SortableHeaderCell key={h.id} table={table} header={h} className={classNames.headerCell} colEnter={colEnter.has(h.column.id)} settle={settle?.id === h.column.id ? settle : null} onMenu={columnMenu ? openColumnMenu : undefined} onAutoSize={autoSizeColumn} />
             ) : (
-              <HeaderCell key={h.id} table={table} header={h} className={classNames.headerCell} colEnter={colEnter.has(h.column.id)} onMenu={columnMenu ? openColumnMenu : undefined} />
+              <HeaderCell key={h.id} table={table} header={h} className={classNames.headerCell} colEnter={colEnter.has(h.column.id)} onMenu={columnMenu ? openColumnMenu : undefined} onAutoSize={autoSizeColumn} />
             ),
           )
         }
@@ -212,7 +245,7 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
   return (
     <GridContext.Provider value={interaction}>
     <GridLocaleContext.Provider value={locale}>
-    <div className={cx("tenag", animate && !printLayout && "tenag--animated", colSettling && "tenag--col-settle", className, classNames.root)} style={{ height: printLayout ? "auto" : height }} dir={dir}>
+    <div className={cx("tenag", animate && !printLayout && "tenag--animated", colSettling && "tenag--col-settle", className, classNames.root)} style={{ height: printLayout ? "auto" : height }} dir={dir} onBlur={releaseFocus}>
       {showToolbar && (
         <div className={cx("tenag__toolbar", classNames.toolbar)}>
           {quickFilter && <QuickFilter table={table} locale={locale} debounce={filterDebounce} />}
@@ -264,8 +297,10 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
         aria-rowcount={ariaRowCount}
         aria-colcount={table.getVisibleLeafColumns().length}
         tabIndex={0}
+        data-cell-focus={props.cellFocus && props.cellFocus !== "always" ? props.cellFocus : undefined}
+        onPointerDownCapture={props.cellFocus === "keyboard" ? (e) => { e.currentTarget.dataset.input = "pointer"; } : undefined}
         aria-activedescendant={interaction.focus ? interaction.cellDomId(interaction.focus) : undefined}
-        onKeyDown={onGridKeyDown}
+        onKeyDown={(e) => { if (props.cellFocus === "keyboard") delete e.currentTarget.dataset.input; onGridKeyDown(e); }}
         onContextMenu={onGridContextMenu}
         onMouseMove={props.rangeSelection ? interaction.onGridMouseMove : undefined}
       >
@@ -281,7 +316,7 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
             ) : (
               headerRows
             )}
-            {filterable && <FilterRow table={table} locale={locale} debounce={filterDebounce} win={colWindow} rowIndex={headerGroups.length + 1} />}
+            {filterable && table.getAllLeafColumns().some((c) => c.getCanFilter()) && <FilterRow operators={props.filterOperators !== false} table={table} locale={locale} debounce={filterDebounce} shifts={columnDrag.drag ? columnDrag.shifts : undefined} draggingId={columnDrag.drag?.activeId} win={colWindow} rowIndex={headerGroups.length + 1} />}
             {pinnedRows(topRows, "top", headerRowCount)}
           </div>
 

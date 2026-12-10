@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { OPS, OP_LABEL, needsValue, type AdvCondition, type AdvGroup, type AdvOp } from "./advanced";
+import { DateInput } from "./DateInput";
 import type { FilterType } from "./filters";
 import type { ResolvedGridLocale } from "./locale";
 
@@ -45,11 +46,13 @@ function Editor({ group, columns, locale, onChange, onRemove, depth }: {
               {OPS[typeOf(it.column)].map((o) => <option key={o} value={o}>{locale.advOperators[o] ?? OP_LABEL[o]}</option>)}
             </select>
             {needsValue(it.op) && (
-              <input
-                aria-label={locale.advValue} className="tenag__finput" value={it.value ?? ""}
-                type={typeOf(it.column) === "date" ? "date" : typeOf(it.column) === "number" ? "number" : "text"}
-                onChange={(e) => setItem(i, { ...it, value: e.target.value })}
-              />
+              typeOf(it.column) === "date"
+                ? <DateInput aria-label={locale.advValue} className="tenag__finput" value={it.value ?? ""} onValue={(v) => setItem(i, { ...it, value: v })} />
+                : <input
+                    aria-label={locale.advValue} className="tenag__finput" value={it.value ?? ""}
+                    type={typeOf(it.column) === "number" ? "number" : "text"}
+                    onChange={(e) => setItem(i, { ...it, value: e.target.value })}
+                  />
             )}
             {it.op === "between" && (
               <input aria-label={locale.advValueTo} className="tenag__finput" type="number" value={it.value2 ?? ""} onChange={(e) => setItem(i, { ...it, value2: e.target.value })} />

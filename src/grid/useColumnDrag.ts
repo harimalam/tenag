@@ -69,7 +69,17 @@ export function useColumnDrag<T extends RowData>(table: GridTable<T>, opts: { di
     settleTimer.current = setTimeout(() => setSettle(null), SETTLE_MS);
   };
 
-  const onDragEnd = ({ active, over }: DragEndEvent) => {
+  /** After a mouse drag the library puts focus back on the header's keyboard handle; let it go so no focus ring lingers. */
+  const releaseHandle = (e: Event | null | undefined) => {
+    if (e?.type !== "pointerdown") return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (el?.classList.contains("tenag__grip")) el.blur();
+    }));
+  };
+
+  const onDragEnd = ({ active, over, activatorEvent }: DragEndEvent) => {
+    releaseHandle(activatorEvent);
     const releasedDx = drag?.dx ?? 0;
     setDrag(null);
     if (!over || active.id === over.id) return;

@@ -3,6 +3,7 @@
 import type { Row, RowData } from "@tanstack/react-table";
 import type { GridFeatures } from "./features";
 import { getMeta } from "./filters";
+import { leafRows, selectedRows } from "./leafRows";
 import type { ResolvedGridLocale } from "./locale";
 import type { GridTable } from "./useGrid";
 
@@ -14,14 +15,13 @@ export interface StatusBarOptions {
 }
 
 type R<T extends RowData> = Row<GridFeatures, T>;
-const leaves = <T extends RowData>(list: R<T>[]): R<T>[] => list.flatMap((r) => (r.getIsGrouped() ? leaves(r.subRows as R<T>[]) : [r]));
 
 export function StatusBar<T extends RowData>({
   table, locale, options, serverRowCount,
 }: { table: GridTable<T>; locale: ResolvedGridLocale; options: StatusBarOptions; serverRowCount?: number }) {
-  const all = leaves(table.getCoreRowModel().rows as R<T>[]).length;
-  const filtered = leaves(table.getFilteredRowModel().rows as R<T>[]);
-  const selected = filtered.filter((r) => (r as unknown as { getIsSelected(): boolean }).getIsSelected());
+  const all = leafRows(table.getCoreRowModel().rows as R<T>[]).length;
+  const filtered = leafRows(table.getFilteredRowModel().rows as R<T>[]);
+  const selected = selectedRows(filtered as unknown as { getIsSelected(): boolean }[], table.state.rowSelection) as unknown as R<T>[];
   const total = options.rowCount ?? serverRowCount ?? all;
   const col = options.selectedTotalColumn ? table.getColumn(options.selectedTotalColumn) : undefined;
   const sum = col && selected.length > 0 ? selected.reduce((s, r) => s + (Number(r.getValue(col.id)) || 0), 0) : undefined;

@@ -7,6 +7,8 @@ export interface MenuItem {
   label: string;
   onSelect: () => void;
   disabled?: boolean;
+  /** Makes the item a radio-style choice (role=menuitemradio) shown with a check when true. */
+  checked?: boolean;
   /** Draw a divider above this item. */
   separator?: boolean;
 }
@@ -27,7 +29,7 @@ export function Menu({ x, y, items, label, onClose }: { x: number; y: number; it
   }, [x, y, items.length]);
 
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])')?.focus();
+    ref.current?.querySelector<HTMLElement>('[role^="menuitem"]:not([disabled])')?.focus();
     const away = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
     document.addEventListener("mousedown", away, true);
     window.addEventListener("blur", onClose);
@@ -40,7 +42,7 @@ export function Menu({ x, y, items, label, onClose }: { x: number; y: number; it
   }, [onClose]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const nodes = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? [])];
+    const nodes = [...(ref.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled])') ?? [])];
     const i = nodes.indexOf(document.activeElement as HTMLElement);
     const go = (n: number) => { e.preventDefault(); nodes[(n + nodes.length) % nodes.length]?.focus(); };
     switch (e.key) {
@@ -61,11 +63,13 @@ export function Menu({ x, y, items, label, onClose }: { x: number; y: number; it
           {it.separator && <div className="tenag__ctx-sep" role="separator" />}
           <button
             type="button"
-            role="menuitem"
+            role={it.checked === undefined ? "menuitem" : "menuitemradio"}
+            aria-checked={it.checked}
             className="tenag__ctx-item"
             disabled={it.disabled}
             onClick={() => { onClose(); it.onSelect(); }}
           >
+            {it.checked !== undefined && <span className="tenag__ctx-check" aria-hidden>{it.checked ? "✓" : ""}</span>}
             {it.label}
           </button>
         </div>

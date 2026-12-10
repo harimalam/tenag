@@ -4,6 +4,7 @@ import type { CSSProperties, HTMLAttributes, Ref } from "react";
 import type { Column, Header, Row, RowData } from "@tanstack/react-table";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { getMeta } from "./filters";
 import type { GridFeatures } from "./features";
 import { RowDragContext } from "./rowDrag";
 import { GridCell } from "./GridCell";
@@ -68,13 +69,16 @@ export function Regions<T extends RowData>({
 interface DragBinding {
   setNodeRef: Ref<HTMLDivElement>;
   style?: CSSProperties;
+  /** Keyboard handle: focusable, Space/Enter picks the column up, arrows move it. */
   handleProps: HTMLAttributes<HTMLSpanElement>;
+  /** Pointer drag from anywhere on the header, like AG Grid. */
+  pointerProps?: HTMLAttributes<HTMLDivElement>;
   dragging: boolean;
 }
 
 export function HeaderCell<T extends RowData>({
-  table, header, className, drag, colEnter, settle, onMenu,
-}: { table: GridTable<T>; header: Header<GridFeatures, T, unknown>; className?: string; drag?: DragBinding; colEnter?: boolean; settle?: { x: number; go: boolean } | null; onMenu?: (column: Column<GridFeatures, T, unknown>, anchor: HTMLElement) => void }) {
+  table, header, className, drag, colEnter, settle, onMenu, onAutoSize,
+}: { table: GridTable<T>; header: Header<GridFeatures, T, unknown>; className?: string; drag?: DragBinding; colEnter?: boolean; settle?: { x: number; go: boolean } | null; onAutoSize?: (columnId: string) => void; onMenu?: (column: Column<GridFeatures, T, unknown>, anchor: HTMLElement) => void }) {
   const column = header.column;
   const sorted = column.getIsSorted();
   const canSort = column.getCanSort();
@@ -83,6 +87,14 @@ export function HeaderCell<T extends RowData>({
   const sortCount = table.state.sorting.length;
   const tooltip = (column.columnDef.meta as { headerTooltip?: string } | undefined)?.headerTooltip;
   const locale = useGridLocale();
+
+  // Only the dragged column changes size: every other column is pinned to its current width first, so flex columns
+  // do not re-spread the difference (the grid scrolls sideways or leaves room at the end, like a spreadsheet).
+  const startResize = (e: React.MouseEvent | React.TouchEvent) => {
+    const current = Object.fromEntries(table.getVisibleLeafColumns().map((c) => [c.id, c.getSize()]));
+    table.setColumnSizing((sizes) => ({ ...current, ...sizes }));
+    header.getResizeHandler()(e);
+  };
 
   return (
     <div
@@ -96,22 +108,25 @@ export function HeaderCell<T extends RowData>({
         isLeaf && canSort && "tenag__hcell--sortable",
         pinned && "tenag__hcell--pinned",
         drag?.dragging && "tenag__hcell--dragging",
+        drag?.pointerProps && "tenag__hcell--reorder",
         colEnter && "tenag__col-enter",
         settle?.go && "tenag__hcell--settle",
         className,
       )}
       style={{ width: header.getSize(), ...drag?.style, ...(settle ? { transform: `translateX(${settle.x}px)` } : null) }}
+      {...drag?.pointerProps}
       onClick={isLeaf && canSort ? column.getToggleSortingHandler() : undefined}
     >
-      {drag && !pinned && (
-        <span className="tenag__grip" aria-label={locale.dragColumn} {...drag.handleProps} onClick={(e) => e.stopPropagation()}>
-          ⠿
-        </span>
+      {drag?.pointerProps && !pinned && (
+        // no visible grip: the whole header drags. This handle exists for keyboard users and shows only while focused.
+        <span className="tenag__grip" aria-label={locale.dragColumn} {...drag.handleProps} onClick={(e) => e.stopPropagation()} />
       )}
       {header.isPlaceholder ? null : <table.FlexRender header={header} />}
       {sorted && (
-        <span className="tenag__sort">
-          {sorted === "asc" ? "▲" : "▼"}
+        <span className="tenag__sort" data-dir={sorted}>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden focusable="false">
+            <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           {sortCount > 1 && <sup>{column.getSortIndex() + 1}</sup>}
         </span>
       )}
@@ -123,6 +138,7 @@ export function HeaderCell<T extends RowData>({
           aria-haspopup="menu"
           onClick={(e) => { e.stopPropagation(); onMenu(column, e.currentTarget); }}
           onMouseDown={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
         >
           ⋮
         </button>
@@ -130,9 +146,11 @@ export function HeaderCell<T extends RowData>({
       {isLeaf && column.getCanResize() && (
         <div
           className={cx("tenag__resizer", column.getIsResizing() && "tenag__resizer--active")}
-          onMouseDown={header.getResizeHandler()}
-          onTouchStart={header.getResizeHandler()}
+          onMouseDown={startResize}
+          onTouchStart={startResize}
+          onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
+          onDoubleClick={onAutoSize ? (e) => { e.stopPropagation(); onAutoSize(column.id); } : undefined}
         />
       )}
     </div>
@@ -143,10 +161,11 @@ export function HeaderCell<T extends RowData>({
 export function SortableHeaderCell<T extends RowData>(props: {
   table: GridTable<T>; header: Header<GridFeatures, T, unknown>; className?: string; colEnter?: boolean; settle?: { x: number; go: boolean } | null;
   onMenu?: (column: Column<GridFeatures, T, unknown>, anchor: HTMLElement) => void;
+  onAutoSize?: (columnId: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: props.header.column.id,
-    disabled: !!props.header.column.getIsPinned(),
+    disabled: !!props.header.column.getIsPinned() || getMeta(props.header.column.columnDef).movable === false,
   });
   return (
     <HeaderCell
@@ -155,7 +174,9 @@ export function SortableHeaderCell<T extends RowData>(props: {
         setNodeRef,
         dragging: isDragging,
         style: { transform: transform ? CSS.Translate.toString({ ...transform, y: 0 }) : undefined, /* horizontal only */ transition, zIndex: isDragging ? 4 : undefined },
-        handleProps: { ...attributes, ...listeners },
+        // the header keeps role=columnheader and is not a tab stop: only the hidden handle takes keyboard focus
+        handleProps: { ...attributes, ...(listeners && { onKeyDown: listeners.onKeyDown }) } as HTMLAttributes<HTMLSpanElement>,
+        pointerProps: listeners ? ({ onPointerDown: listeners.onPointerDown } as HTMLAttributes<HTMLDivElement>) : undefined,
       }}
     />
   );

@@ -7,4 +7,5 @@
   :root, .tenag-theme { @include tokens.tokens; }
   .dark, [data-theme="dark"] { @include tokens.dark-tokens; }
   @include meta.load-css("grid");
+  @include meta.load-css("controls");
 }

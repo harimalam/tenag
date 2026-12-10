@@ -1,0 +1,152 @@
+// Form controls, buttons and floating surfaces (menus, panels, modal). Motion is pure CSS and switches off with
+// `prefers-reduced-motion`.
+$check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+$chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+$search-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M10.5 10.5L14 14' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+$dash-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+
+.tenag {
+  &__check {
+    appearance: none; display: inline-grid; place-content: center; flex: none;
+    width: 18px; height: 18px; margin: 0; cursor: pointer;
+    background: var(--tenag-color-bg);
+    border: 1.5px solid color-mix(in srgb, var(--tenag-color-text) 38%, transparent);
+    border-radius: 5px;
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    &::after {
+      content: ""; width: 12px; height: 12px; background: var(--tenag-color-primary-contrast);
+      mask: $check-mark center / contain no-repeat; -webkit-mask: $check-mark center / contain no-repeat;
+      transform: scale(0); transition: transform 160ms var(--tenag-ease);
+    }
+    &:hover { border-color: var(--tenag-color-primary); }
+    &:checked, &:indeterminate { background: var(--tenag-color-primary); border-color: var(--tenag-color-primary); &::after { transform: scale(1); } }
+    &:indeterminate::after { mask-image: $dash-mark; -webkit-mask-image: $dash-mark; }
+    &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tenag-color-focus) 35%, transparent); }
+    &:disabled { opacity: .5; cursor: default; }
+  }
+
+  &__fcell { flex: none; display: flex; align-items: center; padding: 8px 10px; background: var(--tenag-color-surface); }
+
+  &__ffield {
+    display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0;
+    .tenag__finput { flex: 1 1 0; }
+  }
+  &__finput--summary { cursor: pointer; text-overflow: ellipsis; background: color-mix(in srgb, var(--tenag-color-text) 6%, var(--tenag-color-bg)); }
+  // date text box with a calendar button inside its right edge
+  &__fdate { position: relative; display: block; flex: 1 1 0; min-width: 0; .tenag__finput { padding-inline-end: 30px; } }
+  &__datebtn {
+    all: unset; position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); z-index: 1; display: grid; place-items: center;
+    width: 24px; height: 24px; border-radius: 6px; cursor: pointer; color: var(--tenag-color-text-muted);
+    &:hover { background: var(--tenag-color-row-hover); color: var(--tenag-color-text); }
+  }
+  &__datenative { position: absolute; inset-inline-end: 4px; top: 50%; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+  &__fnote {
+    flex: 1; display: flex; align-items: center; height: 32px; padding: 0 10px; min-width: 0; overflow: hidden; white-space: nowrap;
+    color: var(--tenag-color-text-muted); border: 1px dashed var(--tenag-color-border); border-radius: calc(var(--tenag-radius) - 4px);
+  }
+  // the funnel sits beside the input, not inside it
+  &__fop {
+    all: unset; flex: none; box-sizing: border-box; display: grid; place-items: center; width: 30px; height: 30px;
+    border-radius: 8px; cursor: pointer; color: var(--tenag-color-text-muted);
+    transition: background-color 120ms ease, color 120ms ease;
+    &:hover { background: var(--tenag-color-row-hover); color: var(--tenag-color-text); }
+    position: relative;
+    &--set, &[data-active] { color: var(--tenag-color-primary); background: color-mix(in srgb, var(--tenag-color-primary) 12%, transparent); }
+    // a dot says a filter is on, like AG Grid
+    &[data-active]::after { content: ""; position: absolute; top: 4px; inset-inline-end: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--tenag-color-primary); }
+    &:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tenag-color-focus) 35%, transparent); }
+  }
+
+  &__finput, &__search, &__pager select {
+    font: inherit; width: 100%; min-width: 0; height: 32px; padding: 0 10px;
+    color: var(--tenag-color-text); background: var(--tenag-color-bg);
+    border: 1px solid var(--tenag-color-border); border-radius: calc(var(--tenag-radius) - 4px);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+    &::placeholder { color: var(--tenag-color-text-muted); opacity: .8; }
+    &:hover { border-color: color-mix(in srgb, var(--tenag-color-text) 30%, transparent); }
+    &:focus { outline: none; border-color: var(--tenag-color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tenag-color-focus) 25%, transparent); }
+  }
+
+  &__btn {
+    font: inherit; padding: 0 12px; height: 32px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    color: var(--tenag-color-text); background: var(--tenag-color-bg); cursor: pointer;
+    border: 1px solid var(--tenag-color-border); border-radius: calc(var(--tenag-radius) - 4px);
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+    &:hover:not(:disabled) { border-color: var(--tenag-color-primary); background: var(--tenag-color-row-hover); }
+    &:active:not(:disabled) { transform: translateY(1px); }
+    &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tenag-color-focus) 35%, transparent); }
+    &:disabled { opacity: .45; cursor: default; }
+  }
+
+  &__pager {
+    display: flex; align-items: center; gap: 10px; justify-content: flex-end; padding: 8px 12px;
+    border-top: 1px solid var(--tenag-color-border); background: var(--tenag-color-surface); color: var(--tenag-color-text-muted);
+    select { width: auto; margin-inline-start: 6px; }
+    .tenag__btn { height: 28px; padding: 0 10px; }
+  }
+
+  // floating surfaces share one look
+  &__menu, &__setpanel, &__adv, &__ctx, &__fpop, &__modal-card {
+    color: var(--tenag-color-text); background: var(--tenag-color-bg);
+    border: 1px solid var(--tenag-color-border); border-radius: var(--tenag-radius); box-shadow: var(--tenag-shadow-pop);
+  }
+  &__menu { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 10; min-width: 190px; padding: 6px; }
+  &__setpanel { position: fixed; z-index: 50; width: 250px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  &__adv { position: fixed; z-index: 50; width: min(560px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; padding: 12px; }
+  &__modal-card { width: min(640px, calc(100vw - 24px)); max-height: 90vh; overflow: auto; padding: 16px; box-shadow: 0 24px 60px rgb(15 23 42 / .35); }
+  &__ctx { position: fixed; z-index: 50; min-width: 200px; padding: 6px; }
+  &__fpop { position: fixed; z-index: 50; width: 288px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  &__fpop-row { display: flex; flex-direction: column; gap: 8px; }
+  &__fselect, &__fsearch { position: relative; display: block; }
+  &__fselect::after {
+    content: ""; position: absolute; inset-inline-end: 11px; top: 50%; width: 10px; height: 10px; pointer-events: none;
+    background: var(--tenag-color-text-muted); transform: translateY(-50%);
+    mask: $chevron center / contain no-repeat; -webkit-mask: $chevron center / contain no-repeat;
+  }
+  &__fsearch::before {
+    content: ""; position: absolute; inset-inline-start: 11px; top: 50%; width: 14px; height: 14px; pointer-events: none;
+    background: var(--tenag-color-text-muted); transform: translateY(-50%);
+    mask: $search-mark center / contain no-repeat; -webkit-mask: $search-mark center / contain no-repeat;
+  }
+  &__fpop &__finput { height: 36px; font-size: .95em; }
+  &__fselect > select { appearance: none; padding-inline-end: 30px; cursor: pointer; }
+  &__fsearch > input { padding-inline-start: 32px; padding-inline-end: 30px; }
+  &__fclear {
+    all: unset; position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
+    width: 22px; height: 22px; border-radius: 6px; cursor: pointer; font-size: 18px; line-height: 1; color: var(--tenag-color-text-muted);
+    &:hover { background: var(--tenag-color-row-hover); color: var(--tenag-color-text); }
+    &:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tenag-color-focus) 35%, transparent); }
+  }
+  // AND / OR as a two-part switch
+  &__fpop-join {
+    display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: 9px;
+    background: color-mix(in srgb, var(--tenag-color-text) 7%, transparent);
+  }
+  &__fpop-radio {
+    display: grid; place-items: center; height: 28px; border-radius: 7px; cursor: pointer; font-size: .82em; font-weight: 600; letter-spacing: .04em;
+    color: var(--tenag-color-text-muted); transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    input { position: absolute; opacity: 0; pointer-events: none; }
+    &:hover { color: var(--tenag-color-text); }
+    &:has(input:checked) { background: color-mix(in srgb, var(--tenag-color-primary) 16%, var(--tenag-color-bg)); color: var(--tenag-color-primary); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tenag-color-primary) 40%, transparent); }
+    &:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tenag-color-focus) 35%, transparent); }
+  }
+  &__fpop-foot { display: flex; justify-content: flex-end; padding-top: 10px; margin-inline: -12px; padding-inline: 12px; border-top: 1px solid var(--tenag-color-border); .tenag__btn { height: 30px; padding: 0 14px; } }
+  &__ctx-item {
+    all: unset; box-sizing: border-box; display: block; width: 100%; padding: 7px 10px; border-radius: 6px; cursor: pointer; font: inherit;
+    transition: background-color 100ms ease;
+    &:hover:not(:disabled), &:focus-visible { background: var(--tenag-color-row-hover); outline: none; }
+    &:disabled { opacity: .45; cursor: default; }
+  }
+  &__menu-item { padding: 6px 8px; border-radius: 6px; }
+  &__ctx-check { display: inline-block; width: 1.3em; color: var(--tenag-color-primary); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &__menu, &__setpanel, &__adv, &__ctx, &__fpop { animation: tenag-pop 140ms var(--tenag-ease); transform-origin: top; }
+    &__modal { animation: tenag-fade 140ms ease-out; }
+    &__modal-card { animation: tenag-pop-lg 200ms var(--tenag-ease); }
+  }
+}
+
+@keyframes tenag-pop { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tenag-pop-lg { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes tenag-fade { from { opacity: 0; } to { opacity: 1; } }

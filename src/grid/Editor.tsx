@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useGridLocale } from "./context";
-import { dayKey } from "./dates";
+import { DatePickButton } from "./DatePickButton";
+import { dayKey, dmyToIso, isoToDmy, maskDmy } from "./dates";
 import { parseNumberText } from "./edit";
 import type { ColumnMetaOptions } from "./filters";
 
@@ -19,7 +20,7 @@ interface Props {
 
 const toInput = (v: unknown, type: string) => {
   if (v == null) return "";
-  if (type === "date") return dayKey(v);
+  if (type === "date") return isoToDmy(dayKey(v));
   return String(v);
 };
 
@@ -42,7 +43,7 @@ export function CellEditor({ value, initial, meta, row, label, onCommit, onCance
 
   const parse = (): unknown => {
     if (type === "number") return parseNumberText(draft);
-    if (type === "date") return draft === "" ? null : draft;
+    if (type === "date") return draft === "" ? null : dmyToIso(draft);
     return draft;
   };
 
@@ -50,6 +51,7 @@ export function CellEditor({ value, initial, meta, row, label, onCommit, onCance
     if (done.current) return;
     const v = parse();
     if (type === "number" && v !== null && Number.isNaN(v)) { if (fromBlur) { done.current = true; onCancel(); } else setError(locale.notANumber); return; }
+    if (type === "date" && v === undefined) { if (fromBlur) { done.current = true; onCancel(); } else setError(locale.invalidDate); return; }
     const msg = meta.validate?.(v, row);
     if (msg) { if (fromBlur) { done.current = true; onCancel(); } else setError(msg); return; }
     done.current = true;
@@ -101,10 +103,12 @@ export function CellEditor({ value, initial, meta, row, label, onCommit, onCance
     <>
       <input
         {...(common as object)}
-        type={type === "number" ? "number" : type === "date" ? "date" : "text"}
+        type={type === "number" ? "number" : "text"}
+        {...(type === "date" && { inputMode: "numeric" as const, maxLength: 10 })}
         value={draft}
-        onChange={(e) => { setDraft(e.target.value); setError(null); }}
+        onChange={(e) => { setDraft(type === "date" ? maskDmy(e.target.value) : e.target.value); setError(null); }}
       />
+      {type === "date" && <DatePickButton value={dmyToIso(draft) ?? ""} onPick={(iso) => { setDraft(isoToDmy(iso)); setError(null); }} label={locale.pickDate} />}
       {message}
     </>
   );

@@ -73,7 +73,7 @@ describe.each(Object.keys(ZONES) as (keyof typeof ZONES)[])("dates in %s", (tz) 
     fireEvent.keyDown(screen.getByRole("grid"), { key: "c", ctrlKey: true });
     expect(writeText).toHaveBeenCalledWith("2024-01-02");
 
-    fireEvent.change(screen.getByLabelText("Filter When"), { target: { value: "2024-01-03" } });
+    fireEvent.change(screen.getByLabelText("Filter When"), { target: { value: "03/01/2024" } });
     await waitFor(() => expect(shown()).toEqual(["2024-01-03"]));
   });
 });

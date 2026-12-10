@@ -24,7 +24,7 @@ export const OPS: Record<FilterType, AdvOp[]> = {
 
 export const OP_LABEL: Record<AdvOp, string> = {
   contains: "contains", notContains: "does not contain", equals: "equals", notEquals: "does not equal", startsWith: "starts with", endsWith: "ends with",
-  eq: "=", neq: "≠", gt: ">", gte: "≥", lt: "<", lte: "≤", between: "between",
+  eq: "equals", neq: "does not equal", gt: "greater than", gte: "greater than or equal", lt: "less than", lte: "less than or equal", between: "between",
   before: "before", after: "after", on: "on", isTrue: "is true", isFalse: "is false", blank: "is blank", notBlank: "is not blank",
 };
 

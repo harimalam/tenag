@@ -1,7 +1,3 @@
-import type { RowData } from "@tanstack/react-table";
-import type { GridColumnDef } from "./types";
-import { dayKey } from "./dates";
-
 export type FilterType = "text" | "number" | "date" | "boolean" | "set";
 
 /** Read grid-specific column meta (filterType, headerTooltip) without module augmentation. */
@@ -10,6 +6,8 @@ export type TotalSpec = "sum" | "avg" | "min" | "max" | "count" | ((rows: any[])
 
 export interface ColumnMetaOptions {
   filterType?: FilterType;
+  /** `false` keeps this column where it is: it cannot be dragged. Other columns still move around it. Default true. */
+  movable?: boolean;
   headerTooltip?: string;
   /** Share leftover width with other flex columns by weight (like CSS flex-grow). */
   flex?: number;
@@ -68,36 +66,4 @@ export function matchNumber(value: unknown, expr: string): boolean {
   }
   if ((m = q.match(/^(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)$/))) return n >= Number(m[1]) && n <= Number(m[2]);
   return true; // incomplete expression while typing: don't hide everything
-}
-
-type AnyFilterFn = ((row: { getValue: (id: string) => unknown }, id: string, value: string) => boolean) & {
-  autoRemove?: (v: unknown) => boolean;
-};
-
-const numberFilter: AnyFilterFn = (row, id, value) => matchNumber(row.getValue(id), String(value));
-numberFilter.autoRemove = blank;
-const dateFilter: AnyFilterFn = (row, id, value) => dayKey(row.getValue(id)) === String(value);
-dateFilter.autoRemove = blank;
-const boolFilter: AnyFilterFn = (row, id, value) => String(Boolean(row.getValue(id))) === String(value);
-boolFilter.autoRemove = blank;
-
-const setFilterFn: AnyFilterFn = (row, id, value) => (Array.isArray(value) ? (value as string[]).includes(String(row.getValue(id) ?? "")) : true);
-setFilterFn.autoRemove = (v) => v == null;
-
-const fnFor: Record<FilterType, unknown> = {
-  set: setFilterFn,
-  text: "includesString",
-  number: numberFilter,
-  date: dateFilter,
-  boolean: boolFilter,
-};
-
-/** Assign a filterFn from `meta.filterType` to columns that do not define one (recursive for groups). */
-export function withFilterFns<T extends RowData>(cols: GridColumnDef<T>[]): GridColumnDef<T>[] {
-  return cols.map((c) => {
-    const col = c as GridColumnDef<T> & { columns?: GridColumnDef<T>[]; filterFn?: unknown };
-    if (col.columns) return { ...col, columns: withFilterFns(col.columns) } as GridColumnDef<T>;
-    if (col.filterFn) return col;
-    return { ...col, filterFn: fnFor[getMeta(col).filterType ?? "text"] } as GridColumnDef<T>;
-  });
 }

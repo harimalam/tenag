@@ -7,6 +7,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  color-scheme: var(--tenag-color-scheme, light);
   background: var(--tenag-color-bg);
   color: var(--tenag-color-text);
   font: var(--tenag-font-size) / 1.4 var(--tenag-font-family);
@@ -20,10 +21,21 @@
   &__hrow { display: flex; height: var(--tenag-header-height); }
   &__hrow + &__hrow { border-top: 1px solid var(--tenag-color-border); }
   &__hcell--group { justify-content: center; border-inline-end: 1px solid var(--tenag-color-border); }
-  &__hcell--dragging { opacity: 1; background: var(--tenag-color-bg); box-shadow: 0 6px 16px rgb(0 0 0 / .18), inset 0 -2px 0 var(--tenag-color-primary); cursor: grabbing; }
+  // A picked-up column moves as ONE strip (header, filter cell and body cells): the same tint and feathered sides all the way down,
+  // square corners and no per-part shadow, so it never looks split into sections.
+  &__hcell--dragging, &__fcell--dragging, &__cell--dragging {
+    z-index: 2; cursor: grabbing;
+    background: color-mix(in srgb, var(--tenag-color-primary) 18%, color-mix(in srgb, var(--tenag-color-text) 7%, var(--tenag-color-bg)));
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--tenag-color-primary) 24%, transparent), inset -1px 0 0 color-mix(in srgb, var(--tenag-color-primary) 24%, transparent), -10px 0 14px -10px rgb(15 23 42 / .32), 10px 0 14px -10px rgb(15 23 42 / .32);
+    &::before { display: none; }
+  }
+  // column header handle: no icon (the whole header drags). It exists for keyboard users; focus shows as a ring around the header.
+  &__hcell &__grip { position: absolute; inset-inline-start: 0; top: 0; width: 1px; height: 1px; margin: 0; opacity: 0; overflow: hidden; }
+  &__hcell:has(&__grip:focus-visible) { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tenag-color-focus) 70%, transparent); }
+  &__hcell--reorder { touch-action: none; }
   &__grip { cursor: grab; margin-inline-end: 6px; opacity: .45; touch-action: none; &:hover { opacity: 1; } }
-  &__cell--dragging { z-index: 2; background: var(--tenag-color-row-selected); box-shadow: inset 1px 0 0 var(--tenag-color-primary), inset -1px 0 0 var(--tenag-color-primary), 4px 0 12px rgb(0 0 0 / .08), -4px 0 12px rgb(0 0 0 / .08); opacity: .97; }
-  &__check { width: 16px; height: 16px; margin: 0; accent-color: var(--tenag-color-primary); cursor: pointer; }
+
+
   &__row--static { position: relative; }
   &__row--auto { height: auto; .tenag__cell { white-space: normal; align-items: flex-start; padding-block: 8px; overflow-wrap: anywhere; } }
   &__row--dragging { z-index: 4; background: var(--tenag-color-row-selected); box-shadow: 0 10px 24px rgb(0 0 0 / .22), 0 0 0 1px var(--tenag-color-primary); cursor: grabbing; }
@@ -32,15 +44,12 @@
   &__pinned--top { border-top: 1px solid var(--tenag-color-border); .tenag__row:last-child { border-bottom: 2px solid var(--tenag-color-border); } }
   &__pinned--bottom { position: sticky; bottom: 0; z-index: 3; border-top: 2px solid var(--tenag-color-border); .tenag__row:last-child { border-bottom: 0; } }
   &__frow { border-top: 1px solid var(--tenag-color-border); height: auto; min-height: 36px; }
-  &__fcell { flex: none; display: flex; align-items: center; padding: 3px 6px; background: var(--tenag-color-surface); }
-  &__finput, &__search, &__pager select { font: inherit; width: 100%; min-width: 0; padding: 3px 6px; color: var(--tenag-color-text); background: var(--tenag-color-bg); border: 1px solid var(--tenag-color-border); border-radius: calc(var(--tenag-radius) - 3px);
-    &:focus { outline: 2px solid var(--tenag-color-focus); outline-offset: -1px; } }
   &__search { width: 220px; }
   &__spacer { flex: 1; }
-  &__pager { display: flex; align-items: center; gap: 10px; justify-content: flex-end; padding: 6px 10px; border-top: 1px solid var(--tenag-color-border); background: var(--tenag-color-surface); color: var(--tenag-color-text-muted);
-    select { width: auto; margin-inline-start: 6px; }
-    .tenag__btn { padding: 2px 8px; &:disabled { opacity: .4; cursor: default; } } }
-  &__cell--focused { outline: 2px solid var(--tenag-color-focus); outline-offset: -2px; z-index: 1; }
+  &__cell--focused { outline: 1px solid var(--tenag-color-focus); outline-offset: -1px; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--tenag-color-focus) 22%, transparent); z-index: 1; border-radius: 2px; }
+  // `cellFocus="none"`, or `"keyboard"` after a mouse click: no box (focus itself is unchanged)
+  &__grid[data-cell-focus="none"] &__cell--focused,
+  &__grid[data-cell-focus="keyboard"][data-input="pointer"] &__cell--focused { outline: none; box-shadow: none; }
   &__cell--editable { cursor: cell; }
   &__cell--editing { padding: 0; overflow: visible; outline: 2px solid var(--tenag-color-primary); outline-offset: -2px; z-index: 5; }
   &__cell--flash { animation: tenag-flash .8s ease-out; }
@@ -54,12 +63,9 @@
   &__sort sup { font-size: 9px; margin-inline-start: 1px; }
   &__toolbar { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--tenag-color-border); background: var(--tenag-color-surface); }
   &__chooser { position: relative; }
-  &__btn { font: inherit; padding: 4px 10px; color: var(--tenag-color-text); background: var(--tenag-color-bg); border: 1px solid var(--tenag-color-border); border-radius: calc(var(--tenag-radius) - 2px); cursor: pointer;
-    &:hover { border-color: var(--tenag-color-primary); } }
-  &__menu { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 10; min-width: 180px; padding: 6px; background: var(--tenag-color-bg); border: 1px solid var(--tenag-color-border); border-radius: var(--tenag-radius); box-shadow: 0 8px 24px rgb(0 0 0 / .15); }
   &__menu-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; cursor: pointer; &:hover { background: var(--tenag-color-row-hover); } }
   &__body { position: relative; }
-  &__row { position: absolute; inset-inline-start: 0; display: flex; width: 100%; height: var(--tenag-row-height); border-bottom: 1px solid var(--tenag-color-border);
+  &__row { position: absolute; inset-inline-start: 0; display: flex; width: 100%; height: var(--tenag-row-height); border-bottom: 1px solid var(--tenag-color-row-border); transition: background-color 120ms ease;
     &:hover { background: var(--tenag-color-row-hover); }
     &[aria-selected="true"] { background: var(--tenag-color-row-selected); }
     &--striped:nth-child(even) { background: var(--tenag-color-row-stripe); }
@@ -67,7 +73,6 @@
   &__fullwidth { position: sticky; inset-inline-start: 0; display: flex; align-items: center; padding: 0 var(--tenag-cell-padding-x); overflow: hidden; background: inherit; box-sizing: border-box; &.tenag__cell--focused { outline: 2px solid var(--tenag-color-primary); outline-offset: -2px; } }
   &__footer { position: sticky; bottom: 0; z-index: 3; background: var(--tenag-color-bg); .tenag__pinned--bottom { position: static; } }
   &__setbtn { text-align: start; cursor: pointer; }
-  &__setpanel { position: fixed; z-index: 50; width: 240px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--tenag-color-bg); color: var(--tenag-color-text); border: 1px solid var(--tenag-color-border); border-radius: var(--tenag-radius); box-shadow: 0 10px 28px rgb(0 0 0 / .18); }
   &__setactions { display: flex; gap: 12px; }
   &__link { all: unset; cursor: pointer; color: var(--tenag-color-primary); font-size: .9em; &:hover { text-decoration: underline; } &:focus-visible { outline: 2px solid var(--tenag-color-primary); } }
   &__setlist { max-height: 220px; overflow: auto; }
@@ -82,7 +87,6 @@
   }
   &__cell--fill-preview { background: color-mix(in srgb, var(--tenag-color-primary) 6%, var(--tenag-color-bg)); outline: 1px dashed var(--tenag-color-primary); outline-offset: -1px; }
   &__fill { position: absolute; inset-inline-end: 0; bottom: 0; width: 9px; height: 9px; background: var(--tenag-color-primary); border: 1px solid var(--tenag-color-bg); cursor: crosshair; z-index: 3; }
-  &__adv { position: fixed; z-index: 50; width: min(540px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; padding: 10px; background: var(--tenag-color-bg); color: var(--tenag-color-text); border: 1px solid var(--tenag-color-border); border-radius: var(--tenag-radius); box-shadow: 0 10px 28px rgb(0 0 0 / .18); }
   &__adv-group { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin-block: 4px; border: 1px solid var(--tenag-color-border); border-radius: var(--tenag-radius); }
   &__adv-head, &__adv-row, &__adv-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; .tenag__finput { width: auto; flex: 1 1 110px; } }
   &__adv-actions { margin-top: 4px; }
@@ -94,10 +98,7 @@
   &__chart { margin: 0; padding: 8px; }
   &__legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85em; padding-top: 6px; color: var(--tenag-color-text-muted); i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-inline-end: 5px; } }
   &__modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgb(0 0 0 / .35); }
-  &__modal-card { width: min(640px, calc(100vw - 24px)); max-height: 90vh; overflow: auto; padding: 12px; background: var(--tenag-color-bg); color: var(--tenag-color-text); border: 1px solid var(--tenag-color-border); border-radius: var(--tenag-radius); box-shadow: 0 20px 50px rgb(0 0 0 / .3); }
   &__modal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; h2 { margin: 0; font-size: 1.05em; flex: 1; } }
-  &__ctx { position: fixed; z-index: 50; min-width: 190px; padding: 4px; background: var(--tenag-color-bg); color: var(--tenag-color-text); border: 1px solid var(--tenag-color-border); border-radius: var(--tenag-radius); box-shadow: 0 10px 28px rgb(0 0 0 / .18); }
-  &__ctx-item { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 6px 10px; border-radius: 4px; cursor: pointer; font: inherit; &:hover:not(:disabled), &:focus-visible { background: var(--tenag-color-row-hover); outline: none; } &:disabled { opacity: .45; cursor: default; } }
   &__ctx-sep { height: 1px; margin: 4px 2px; background: var(--tenag-color-border); }
   &__hmenu { all: unset; margin-inline-start: auto; padding: 0 6px; cursor: pointer; opacity: 0; border-radius: 4px; transition: opacity .12s; &:hover, &:focus-visible { background: var(--tenag-color-row-hover); } }
   &__hcell:hover &__hmenu, &__hmenu:focus-visible { opacity: 1; }
@@ -114,31 +115,44 @@
   &__cell--covered { pointer-events: none; background: transparent; }
   &__cell--merged { z-index: 1; background: var(--tenag-color-bg); border-bottom: 1px solid var(--tenag-color-border); }
   &__cell, &__hcell { position: relative; display: flex; align-items: center; flex: none; padding: 0 var(--tenag-cell-padding-x); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: inherit; }
-  &__hcell { font-weight: 600; color: var(--tenag-color-text-muted); user-select: none; background: var(--tenag-color-surface);
-    &--sortable { cursor: pointer; &:hover { color: var(--tenag-color-text); } }
+  &__hcell { font-weight: 550; color: var(--tenag-color-text); user-select: none; background: var(--tenag-color-surface); transition: background-color 120ms ease;
+    // short divider between columns instead of a full-height rule
+    &:not(:last-child)::before { content: ""; position: absolute; inset-inline-end: 0; top: 28%; height: 44%; width: 1px; background: var(--tenag-color-border); pointer-events: none; }
+    &--sortable { cursor: pointer; }
   }
   // pinned columns are sticky as whole regions (see Regions in parts.tsx)
   &__pad { flex: none; }
   &__region { display: flex; flex: none; position: relative; }
   &__region--pinned { position: sticky; z-index: 2; background: var(--tenag-color-bg); }
-  &__region--start { inset-inline-start: 0; }
-  &__region--end { inset-inline-end: 0; }
+  &__region--start { inset-inline-start: 0; box-shadow: inset -1px 0 0 var(--tenag-color-border); }
+  &__region--end { inset-inline-end: 0; box-shadow: inset 1px 0 0 var(--tenag-color-border); }
+  // content is scrolled under a pinned region: a soft shadow on that edge, like a spreadsheet's frozen panes
+  &__viewport { --tenag-pin-shadow: 10px 0 14px -8px color-mix(in srgb, var(--tenag-color-text) 28%, transparent); }
+  &__viewport[data-edge~="start"] &__region--start { box-shadow: inset -1px 0 0 var(--tenag-color-border), var(--tenag-pin-shadow); }
+  &__viewport[data-edge~="end"] &__region--end { box-shadow: inset 1px 0 0 var(--tenag-color-border), -10px 0 14px -8px color-mix(in srgb, var(--tenag-color-text) 28%, transparent); }
+  &[dir="rtl"] &__region--start { box-shadow: inset 1px 0 0 var(--tenag-color-border); }
+  &[dir="rtl"] &__region--end { box-shadow: inset -1px 0 0 var(--tenag-color-border); }
+  &[dir="rtl"] &__viewport[data-edge~="start"] &__region--start { box-shadow: inset 1px 0 0 var(--tenag-color-border), -10px 0 14px -8px color-mix(in srgb, var(--tenag-color-text) 28%, transparent); }
+  &[dir="rtl"] &__viewport[data-edge~="end"] &__region--end { box-shadow: inset -1px 0 0 var(--tenag-color-border), 10px 0 14px -8px color-mix(in srgb, var(--tenag-color-text) 28%, transparent); }
   &__hrow > &__region--pinned { background: var(--tenag-color-surface); }
   &__row:hover > &__region--pinned { background: var(--tenag-color-row-hover); }
   &__row[aria-selected="true"] > &__region--pinned { background: var(--tenag-color-row-selected); }
-  &__sort { margin-inline-start: 6px; font-size: 10px; color: var(--tenag-color-primary); }
-  &__resizer { position: absolute; inset-block: 0; inset-inline-end: 0; width: 6px; cursor: col-resize; touch-action: none;
-    &:hover, &--active { background: var(--tenag-color-primary); opacity: .6; }
+  &__sort { display: inline-flex; align-items: center; margin-inline-start: 6px; color: var(--tenag-color-primary); svg { transition: transform 180ms var(--tenag-ease); } &[data-dir="desc"] svg { transform: rotate(180deg); } }
+  // The divider is the handle: a wide invisible hit area with a thin line that lights up on hover and while dragging.
+  &__resizer { position: absolute; inset-block: 0; inset-inline-end: 0; width: 10px; cursor: col-resize; touch-action: none; z-index: 2;
+    &::after { content: ""; position: absolute; inset-block: 22%; inset-inline-end: 0; width: 2px; border-radius: 1px; background: transparent; transition: background-color 120ms ease, inset-block 120ms ease; }
+    &:hover::after { inset-block: 15%; background: color-mix(in srgb, var(--tenag-color-primary) 60%, transparent); }
+    &--active::after { inset-block: 0; background: var(--tenag-color-primary); }
   }
   &__empty, &__loading { display: grid; place-items: center; padding: 32px; color: var(--tenag-color-text-muted); }
-  &:focus-within { outline: 2px solid var(--tenag-color-focus); outline-offset: -2px; }
 }
 
 @keyframes tenag-flash-up { from { background: color-mix(in srgb, var(--tenag-color-success, #16a34a) 40%, transparent); } to { background: transparent; } }
 @keyframes tenag-flash-down { from { background: color-mix(in srgb, var(--tenag-color-danger, #dc2626) 40%, transparent); } to { background: transparent; } }
 @keyframes tenag-col-in { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 @keyframes tenag-shimmer { to { background-position: -200% 0; } }
-@keyframes tenag-row-in { from { opacity: 0; } to { opacity: 1; } }
+// `translate` composes with the row's own `transform`, so the row rises into its slot
+@keyframes tenag-row-in { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
 @keyframes tenag-row-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes tenag-flash { from { background: color-mix(in srgb, var(--tenag-color-primary) 35%, transparent); } to { background: transparent; } }
 
@@ -151,24 +165,22 @@
 }
 
 /* Motion: pure CSS, no runtime. Rows are keyed by id, so a row that gets a new position slides there. */
-@layer tenag {
-  .tenag--animated {
-    .tenag__row { transition: transform var(--tenag-anim-duration, 180ms) cubic-bezier(.2, .8, .2, 1), top var(--tenag-anim-duration, 180ms) cubic-bezier(.2, .8, .2, 1); }
-    .tenag__chevron { transition: transform 120ms ease; }
-    .tenag__row--enter { animation: tenag-row-in var(--tenag-anim-duration, 180ms) ease-out; }
-    .tenag__row--exit { animation: tenag-row-out var(--tenag-anim-duration, 180ms) ease-in forwards; pointer-events: none; z-index: 0; }
-    .tenag__cell--settle { transition: transform var(--tenag-anim-duration, 180ms) cubic-bezier(.2, .8, .2, 1); }
-    .tenag__row:not(.tenag__row--dragging) { transition-property: transform, top; }
-    .tenag__cell--glide { transition: transform var(--tenag-anim-duration, 200ms) cubic-bezier(.2, .8, .2, 1); }
-    .tenag__hcell--settle { transition: transform var(--tenag-anim-duration, 200ms) cubic-bezier(.2, .8, .2, 1); }
-    .tenag__col-enter { animation: tenag-col-in var(--tenag-anim-duration, 220ms) ease-out; }
-    &.tenag--col-settle { .tenag__cell, .tenag__hcell, .tenag__fcell { transition: width var(--tenag-anim-duration, 220ms) cubic-bezier(.2, .8, .2, 1); } .tenag__region--center { transition: min-width var(--tenag-anim-duration, 220ms) ease; } }
-    .tenag__cell--merged { transition: height var(--tenag-anim-duration, 180ms) ease; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tenag--animated .tenag__row, .tenag--animated .tenag__chevron, .tenag--animated .tenag__cell--merged, .tenag--animated .tenag__cell--settle { transition: none; }
-    .tenag--animated .tenag__row--enter, .tenag--animated .tenag__col-enter { animation: none; }
-    .tenag--animated .tenag__cell--glide, .tenag--animated .tenag__hcell--settle, .tenag--animated.tenag--col-settle .tenag__cell, .tenag--animated.tenag--col-settle .tenag__hcell, .tenag--animated.tenag--col-settle .tenag__fcell { transition: none; }
-    .tenag--animated .tenag__row--exit { display: none; }
-  }
+.tenag--animated {
+  .tenag__row { transition: transform var(--tenag-row-move-duration, 320ms) var(--tenag-ease), top var(--tenag-row-move-duration, 320ms) var(--tenag-ease), background-color 120ms ease; }
+  .tenag__chevron { transition: transform 120ms ease; }
+  .tenag__row--enter { animation: tenag-row-in var(--tenag-row-move-duration, 320ms) var(--tenag-ease) both; }
+  .tenag__row--exit { animation: tenag-row-out var(--tenag-anim-duration, 180ms) ease-in forwards; pointer-events: none; z-index: 0; }
+  .tenag__cell--settle { transition: transform var(--tenag-anim-duration, 180ms) cubic-bezier(.2, .8, .2, 1); }
+  .tenag__row--dragging { transition: background-color 120ms ease; }
+  .tenag__cell--glide { transition: transform var(--tenag-anim-duration, 200ms) cubic-bezier(.2, .8, .2, 1); }
+  .tenag__hcell--settle { transition: transform var(--tenag-anim-duration, 200ms) cubic-bezier(.2, .8, .2, 1); }
+  .tenag__col-enter { animation: tenag-col-in var(--tenag-anim-duration, 220ms) ease-out; }
+  &.tenag--col-settle { .tenag__cell, .tenag__hcell, .tenag__fcell { transition: width var(--tenag-anim-duration, 220ms) cubic-bezier(.2, .8, .2, 1); } .tenag__region--center { transition: min-width var(--tenag-anim-duration, 220ms) ease; } }
+  .tenag__cell--merged { transition: height var(--tenag-anim-duration, 180ms) ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tenag--animated .tenag__row, .tenag--animated .tenag__chevron, .tenag--animated .tenag__cell--merged, .tenag--animated .tenag__cell--settle { transition: none; }
+  .tenag--animated .tenag__row--enter, .tenag--animated .tenag__col-enter { animation: none; }
+  .tenag--animated .tenag__cell--glide, .tenag--animated .tenag__hcell--settle, .tenag--animated.tenag--col-settle .tenag__cell, .tenag--animated.tenag--col-settle .tenag__hcell, .tenag--animated.tenag--col-settle .tenag__fcell { transition: none; }
+  .tenag--animated .tenag__row--exit { display: none; }
 }

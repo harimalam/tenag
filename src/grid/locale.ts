@@ -90,12 +90,24 @@ export interface GridLocale {
   pagination?: string;
   /** Error shown by the number editor. */
   notANumber?: string;
+  /** Shown when a typed date is incomplete or not a real day. */
+  invalidDate?: string;
+  /** Label of the calendar button next to date fields. */
+  pickDate?: string;
   advGroup?: string;
   advMatch?: string;
   advColumn?: string;
   advOperator?: string;
   advValue?: string;
   advValueTo?: string;
+  /** Label of the operator button in the filter row. */
+  filterOperator?: string;
+  /** Filter popup: joiners between the two conditions, the reset button, and the second condition's label. */
+  filterAnd?: string;
+  filterOr?: string;
+  filterReset?: string;
+  filterClear?: string;
+  filterSecond?: string;
   /** Advanced filter operator names. Missing entries fall back to English. */
   advOperators?: Partial<Record<AdvOp, string>>;
   /** Formats numbers in totals, group rows, the status bar, the pager and charts. */
@@ -187,12 +199,20 @@ export const defaultLocale: ResolvedGridLocale = {
   collapseRow: "Collapse row",
   pagination: "Pagination",
   notANumber: "Not a number",
+  invalidDate: "Use dd/mm/yyyy",
+  pickDate: "Pick a date",
   advGroup: "Group",
   advMatch: "Match",
   advColumn: "Column",
   advOperator: "Operator",
   advValue: "Value",
   advValueTo: "Value to",
+  filterOperator: "Filter operator",
+  filterAnd: "AND",
+  filterOr: "OR",
+  filterReset: "Reset",
+  filterClear: "Clear",
+  filterSecond: "Second condition",
   advOperators: OP_LABEL,
   formatNumber: (value) => EN_NUMBER.format(value),
 };

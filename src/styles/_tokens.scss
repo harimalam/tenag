@@ -3,29 +3,36 @@
 @mixin tokens {
   --tenag-color-bg: #ffffff;
   --tenag-color-surface: #f8fafc;
-  --tenag-color-border: #e2e8f0;
+  // Borders are the text colour at low opacity, so they stay balanced on any background and in dark mode.
+  --tenag-color-border: color-mix(in srgb, var(--tenag-color-text) 14%, transparent);
+  --tenag-color-row-border: color-mix(in srgb, var(--tenag-color-text) 8%, transparent);
   --tenag-color-text: #0f172a;
   --tenag-color-text-muted: #64748b;
   --tenag-color-primary: #4f46e5;
   --tenag-color-primary-contrast: #ffffff;
-  --tenag-color-row-hover: #f1f5f9;
-  --tenag-color-row-selected: #eef2ff;
+  --tenag-color-row-hover: color-mix(in srgb, var(--tenag-color-text) 4%, var(--tenag-color-bg));
+  --tenag-color-row-selected: color-mix(in srgb, var(--tenag-color-primary) 9%, var(--tenag-color-bg));
   --tenag-color-row-stripe: transparent;
   --tenag-color-focus: #6366f1;
-  --tenag-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --tenag-font-size: 13px;
-  --tenag-radius: 8px;
-  --tenag-row-height: 40px;
-  --tenag-header-height: 42px;
-  --tenag-cell-padding-x: 12px;
+  --tenag-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --tenag-font-size: 14px;
+  --tenag-radius: 10px;
+  --tenag-row-height: 44px;
+  --tenag-header-height: 48px;
+  --tenag-cell-padding-x: 16px;
+  --tenag-shadow-pop: 0 12px 32px rgb(15 23 42 / .14), 0 2px 8px rgb(15 23 42 / .08);
+  --tenag-ease: cubic-bezier(.2, .8, .2, 1);
+  // Native controls (date picker icon, scrollbars) follow this, only inside the grid.
+  --tenag-color-scheme: light;
 }
 
 @mixin dark-tokens {
   --tenag-color-bg: #0b1120;
   --tenag-color-surface: #111827;
-  --tenag-color-border: #1f2937;
   --tenag-color-text: #e5e7eb;
   --tenag-color-text-muted: #94a3b8;
-  --tenag-color-row-hover: #172033;
-  --tenag-color-row-selected: #1e1b4b;
+  --tenag-color-scheme: dark;
+  --tenag-color-border: color-mix(in srgb, var(--tenag-color-text) 20%, transparent);
+  --tenag-color-row-border: color-mix(in srgb, var(--tenag-color-text) 11%, transparent);
+  --tenag-shadow-pop: 0 12px 32px rgb(0 0 0 / .5), 0 2px 8px rgb(0 0 0 / .35);
 }

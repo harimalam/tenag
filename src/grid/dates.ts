@@ -90,3 +90,28 @@ export function excelSerial(d: Date): number {
   const c = wallClock(d);
   return Date.UTC(c.year, c.month, c.day, c.hours, c.minutes, c.seconds, c.ms) / MS_PER_DAY + EXCEL_EPOCH_OFFSET;
 }
+
+// ---- dd/mm/yyyy text entry -------------------------------------------------------------------------------------
+// Native date inputs show the browser's locale format and cannot be forced, so date fields are text boxes that always
+// read and show dd/mm/yyyy, while the grid keeps storing ISO yyyy-mm-dd.
+
+/** "2024-03-05" -> "05/03/2024"; anything else -> "". */
+export function isoToDmy(iso: string): string {
+  const m = DATE_ONLY.exec(iso);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+}
+
+/** "05/03/2024" -> "2024-03-05"; undefined when it is not a complete, real calendar date. */
+export function dmyToIso(text: string): string | undefined {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+  if (!m) return undefined;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(y, mo - 1, d);
+  return date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d ? `${m[3]}-${m[2]}-${m[1]}` : undefined;
+}
+
+/** Keeps digits only and inserts the slashes as you type: "0503" -> "05/03", "05032024" -> "05/03/2024". */
+export function maskDmy(text: string): string {
+  const d = text.replace(/\D/g, "").slice(0, 8);
+  return d.length <= 2 ? d : d.length <= 4 ? `${d.slice(0, 2)}/${d.slice(2)}` : `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+}

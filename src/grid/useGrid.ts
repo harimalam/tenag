@@ -7,7 +7,7 @@ import { gridFeatures } from "./features";
 import { measureColumns } from "./autoSize";
 import { SELECT_COLUMN_ID, createSelectColumn } from "./selection";
 import { DRAG_COLUMN_ID, createDragColumn } from "./rowDrag";
-import { withFilterFns } from "./filters";
+import { withFilterFns } from "./columnFilter";
 import { defaultLocale } from "./locale";
 import { useGridInteraction } from "./interaction";
 import { buildCsv, downloadCsv, exportMatrix } from "./csv";
@@ -29,7 +29,7 @@ export type GridRow<T extends RowData> = GridTable<T>["getRowModel"] extends () 
 export function useGrid<T extends RowData>(props: DataGridProps<T>, apiRef?: Ref<GridApi>) {
   const {
     data: propData, columns: propColumns, getRowId: propGetRowId, selection, pinnedStart = EMPTY, pinnedEnd = EMPTY, hiddenColumns = EMPTY, pinnedTopRows = EMPTY, pinnedBottomRows = EMPTY, rowDrag, autoRowHeight, virtualizeColumns = "auto", printLayout, fullWidthRows, groupBy, animate = true, rangeSelection, pivot, onVisibleRowsChange, getSubRows, masterDetail, defaultExpanded, externalFilter, pagination, onCellEdit, flashChanges, cellTooltips, onEndReached, endReachedThreshold = 10, initialState: restore, csvExport, excelExport, dir = "ltr", serverSide, rowCount, filterable, quickFilter, locale: localeProp,
-    state: controlled, onStateChange, overscan = 8, rowHeight = 40, height = 480,
+    state: controlled, onStateChange, overscan = 8, rowHeight = 44, height = 480,
   } = props;
 
   // pivot: the grid shows pivoted rows/columns derived from the raw ones
@@ -176,6 +176,8 @@ export function useGrid<T extends RowData>(props: DataGridProps<T>, apiRef?: Ref
     if (row?.detailOf) return detailHeight;
     return fullWidthRows?.height && row && fullWidthRows.when(row.original) ? fullWidthRows.height : rowHeight;
   };
+  // a new function here makes the virtualizer re-derive the measurements of every row (100k+) on each scroll step
+  const getItemKey = useCallback((i: number) => rows[i]!.id, [rows]);
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
@@ -183,7 +185,7 @@ export function useGrid<T extends RowData>(props: DataGridProps<T>, apiRef?: Ref
     measureElement: autoRowHeight ? undefined : (el) => sizeOf(Number((el as HTMLElement).dataset.index)), // fixed rows skip DOM measuring
     // lets the first rows render on the server / before layout is measured
     initialRect: { width: 1024, height: typeof height === "number" ? height : 480 },
-    getItemKey: (i) => rows[i]!.id,
+    getItemKey,
     rangeExtractor: spanRangeExtractor(table, centerRows),
     overscan,
   });
@@ -194,6 +196,8 @@ export function useGrid<T extends RowData>(props: DataGridProps<T>, apiRef?: Ref
 
   const { entering, ghosts } = useRowTransitions({
     enabled: animate && !printLayout && !rowDrag, dataRows: centerRows, rowHeight, fixedHeights: !autoRowHeight && !fullWidthRows && !masterDetail,
+    signature: JSON.stringify([state.sorting, state.columnFilters, state.globalFilter]),
+    visibleIds: () => virtualizer.getVirtualItems().flatMap((item) => rows[item.index]?.id ?? []),
   });
 
   const vItems = virtualizer.getVirtualItems();
