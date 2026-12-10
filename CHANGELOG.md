@@ -2,6 +2,39 @@
 
 All notable changes to `tenag-grid`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (while on 0.x, a minor release may change behaviour).
 
+## Unreleased (0.3.0)
+
+### Behaviour changes
+
+- **New look.** Defaults are larger: 44px rows (was 40), 48px header, 14px text, 16px cell padding and rounder corners. Borders are the text colour at low opacity, so they follow dark mode and custom themes. Set `rowHeight` or the `--tenag-*` tokens to keep the old size.
+- **Filter row.** Each filter has an operator button (contains, starts with, greater than, between, before, ...). The placeholders (`Filter…`, `>10, 5-20`) are gone, so `locale.filterPlaceholder` and `locale.numberPlaceholder` are no longer used. A filter value is a string for the default operator, as before, or `{ op, value, value2? }` for any other (`ColumnFilterValue`); with `serverSide`, map both.
+- **Filter popup with two conditions.** The funnel button now sits beside the input box (not inside it) and opens a popup with an operator dropdown, the value and an optional second condition joined by AND / OR (plus Reset), like AG Grid's column filter. `ColumnFilterValue` gains optional `join` and `second`; new locale keys `filterAnd`, `filterOr`, `filterReset`, `filterSecond`. With `serverSide`, map the new fields.
+- Operator names in the advanced filter are words (`equals`, `greater than`) instead of symbols (`=`, `>`).
+- `filterable` alone no longer renders an empty toolbar strip above the header, and the grid no longer draws a focus outline around its whole border; the focused cell has a thin ring.
+- **Columns can be dragged to reorder by default**, like AG Grid (`reorderableColumns` now defaults to `true`). Pass `reorderableColumns={false}` to keep the old behaviour, or `meta: { movable: false }` to lock a single column. Grids with column groups are unchanged. While dragging, a small ghost label follows the pointer; the real column stays dimmed in the slot it would drop into, its neighbours (and the filter row) slide out of the way, and dropping just commits it.
+- Sortable column headers no longer change background on hover (the pointer cursor stays).
+- The sort indicator is an arrow that rotates instead of a text triangle.
+- Sorting and filtering animate like a spreadsheet: rows already on screen slide to their new place, and rows that come into view because of the change rise in from 24px below with a fade (320ms, was a 180ms slide only). Off with `animate={false}` and `prefers-reduced-motion`.
+
+### Added
+
+- `filterOperators` prop (default `true`): `false` gives plain filter inputs without the operator button and popup. The filter row is also no longer drawn when no column can filter (`enableColumnFilter: false` on every column).
+- Date fields (filter row, filter popup, advanced filter, the `date` cell editor) are text boxes that always show and accept **dd/mm/yyyy** (slashes are added as you type) instead of the browser's locale-dependent date input. A calendar button next to each box opens the browser's date picker (label: `locale.pickDate`). Values are still stored as ISO `yyyy-mm-dd`; an incomplete or impossible date does not filter, and the editor shows `locale.invalidDate`.
+- `cellFocus` prop: `"always"` (default), `"keyboard"` (the box around the clicked cell only while navigating with the keyboard) or `"none"`. For read-only tables where the box is noise.
+- Operator menu in the filter row; `ColumnFilterValue` and `AdvOp` types.
+- Resizing changes only the column you drag. Before, other flex columns re-spread the difference, so several columns moved at once; now the rest keep their widths and the grid scrolls sideways or leaves room at the end.
+- Double-click a column's resize handle to auto-fit it. The handle is now the column divider, which lights up on hover and while dragging.
+- Custom checkboxes with a check animation and an indeterminate state.
+- Menus, panels and dialogs fade in (not with `prefers-reduced-motion`).
+- `locale.filterOperator`.
+- `--tenag-color-scheme` token (light/dark): native controls inside the grid, such as the date picker icon, follow the theme without changing the host page.
+
+### Fixed
+
+- Toolbar buttons ("Export CSV") no longer wrap onto two lines.
+- Clicking outside the grid (or tabbing out) now removes the focused-cell highlight and any selected range; before, the highlight stayed until you clicked another cell.
+- Row-slide transitions were overridden by a nested cascade layer once a row had its own `transition`; the motion rules now live in the main layer.
+
 ## 0.2.0 - 2026-12-09
 
 ### Behaviour changes

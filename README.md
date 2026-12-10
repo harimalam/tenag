@@ -16,6 +16,19 @@ AG Grid-class features. MIT licensed. No license keys, no watermarks.
 
 </div>
 
+<div align="center">
+
+<a href="https://github.com/harimalam/tenag">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/harimalam/tenag/main/docs/images/demo-dark.png">
+    <img alt="tenAG data grid with 100,000 rows, custom cells, filters and Excel export, in light and dark themes" src="https://raw.githubusercontent.com/harimalam/tenag/main/docs/images/demo-light.png" width="860">
+  </picture>
+</a>
+
+*100,000 rows, custom cell renderers, filters with operators, Excel export. The same grid in light and dark.*
+
+</div>
+
 ---
 
 ## ✨ Why tenAG
@@ -93,7 +106,7 @@ export function People({ people }: { people: Person[] }) {
 
 | | Feature | Details |
 |---|---|---|
-| 📊 | **Sorting, filtering, paging** | multi-sort, floating filters (text, number, date, boolean, set), quick filter, nested AND/OR advanced filter, client or server pagination |
+| 📊 | **Sorting, filtering, paging** | multi-sort, filter row with operators (text, number, date, boolean, set), quick filter, nested AND/OR advanced filter, client or server pagination |
 | 🧱 | **Columns** | resize, reorder by drag, pin left/right, hide, auto-size, flex widths, column groups, column and row spanning, column virtualization |
 | 📜 | **Rows** | virtualization, selection (single/multiple), pinned rows, row drag, auto row height, full-width rows, tree data, master/detail |
 | ✏️ | **Editing** | inline editors (text, number, date, select, checkbox, long text), validation, undo/redo, you own the data |

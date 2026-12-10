@@ -32,7 +32,7 @@ Required: `data: T[]`, `columns: GridColumnDef<T>[]` (TanStack column defs; `Gri
 - `pinnedStart?: string[]`, `pinnedEnd?: string[]`, `hiddenColumns?: string[]`, `pinnedTopRows?: string[]`, `pinnedBottomRows?: string[]` (initial, uncontrolled).
 
 ### Columns
-- `columnChooser?: boolean`, `reorderableColumns?: boolean` (drag headers), `columnMenu?: boolean` (⋮ menu: sort, pin, hide, auto-size).
+- `columnChooser?: boolean`, `reorderableColumns?: boolean` (drag headers; default true, `meta.movable: false` locks one column), `columnMenu?: boolean` (⋮ menu: sort, pin, hide, auto-size).
 - `virtualizeColumns?: boolean | "auto"` (auto at 30+ columns).
 - Column flex: `meta.flex`, `meta.minWidth`, `meta.maxWidth`. Column groups: nested `columns` in a column def with `header`.
 - Spanning (column def fields): `spanRows: true | fn`, `spanColumns: number | fn({ row })`.
@@ -46,7 +46,7 @@ Required: `data: T[]`, `columns: GridColumnDef<T>[]` (TanStack column defs; `Gri
 - `groupBy?: string[]` (column ids), `groupPanel?: boolean`.
 
 ### Filtering
-- `filterable?: boolean` (floating filter row), `quickFilter?: boolean`, `externalFilter?: (row) => boolean`, `filterDebounce?: number` (default 250 ms), `advancedFilter?: boolean` (nested AND/OR builder).
+- `filterable?: boolean` (filter row with an operator menu per column; values are a string for the default operator or `{ op, value, value2?, join?, second? }`, type `ColumnFilterValue`; the funnel button opens a popup with the operator dropdown and an optional second condition joined by AND / OR), `quickFilter?: boolean`, `externalFilter?: (row) => boolean`, `filterDebounce?: number` (default 250 ms), `filterOperators?: boolean` (default true; `false` = plain inputs, no operator button), per-column `enableColumnFilter: false` (no filter for that column), `cellFocus?: "always" | "keyboard" | "none"` (the box around the clicked cell; `"keyboard"` shows it only while navigating by keyboard), `advancedFilter?: boolean` (nested AND/OR builder).
 - Per column `meta.filterType`: "text" | "number" | "date" | "boolean" | "set".
 - Number filter syntax: `42`, `>30`, `>=30`, `<5`, `<=5`, `!=7`, `10-20`.
 

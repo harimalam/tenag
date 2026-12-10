@@ -51,6 +51,8 @@ Contributions for any of these are welcome, see [CONTRIBUTING.md](../CONTRIBUTIN
 
 **The grid is empty or has no scrollbar.** Give it a `height` (number or CSS length) and make sure a parent does not collapse it.
 
+**The grid, or something next to it, gets wider when a column grows.** A CSS grid or flex parent is sizing itself from the grid's column widths. In a CSS grid use `grid-template-columns: minmax(0, 1fr)` (a plain `1fr` or `auto` track grows with the content); in a flex row give the wrapper `min-width: 0`.
+
 **Selection, edits or animations act on the wrong row after sorting.** Pass `getRowId` with a stable unique id.
 
 **Column widths or order reset on every render.** The `columns` array changes identity each render; move it to module scope or wrap it in `useMemo`.

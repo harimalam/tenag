@@ -33,8 +33,8 @@ The type is exported as `ColumnMetaOptions`.
 
 ## Resize, reorder, pin, hide
 
-- **Resize**: drag the header edge; the column menu auto-sizes. `api.autoSizeColumns()` does it in code.
-- **Reorder**: `reorderableColumns` lets users drag headers; the whole column follows with an animated settle.
+- **Resize**: drag the divider between headers (live, with a guide line); double-click it to fit the column to its content. `api.autoSizeColumns()` does it in code.
+- **Reorder**: users drag headers to reorder columns (on by default, like AG Grid; the whole column follows with an animated settle). Turn it off with `reorderableColumns={false}`, or lock one column with `meta: { movable: false }`. Pinned columns do not move.
 - **Pin**: `pinnedStart={["id"]}` and `pinnedEnd={["actions"]}` set the initial pins; users can change them from `columnMenu`.
 - **Hide**: `hiddenColumns={["internalId"]}` initially; `columnChooser` adds a toggle list.
 - **Column menu**: `columnMenu` adds a ⋮ menu per header (sort, pin, hide, auto-size).
@@ -46,7 +46,7 @@ The type is exported as `ColumnMetaOptions`.
 { accessorKey: "notes", header: "Notes", meta: { flex: 2, maxWidth: 480 } },
 ```
 
-Columns with `flex` share the width left over after fixed columns, by weight, clamped to `minWidth`/`maxWidth`. Columns the user has resized become fixed. Flex widths are derived and never stored in grid state.
+Columns with `flex` share the width left over after fixed columns, by weight, clamped to `minWidth`/`maxWidth`. When the user drags a resize handle, only that column changes: the other columns keep their current widths (they stop flexing until the sizes are reset). Flex widths are derived and never stored in grid state.
 
 ## Column groups
 

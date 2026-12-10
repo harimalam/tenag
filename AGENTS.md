@@ -22,7 +22,7 @@ Instructions for AI coding agents (Claude Code, Cursor, Copilot, Codex, Windsurf
 | Task | Do this |
 |---|---|
 | Sort | on by default; Shift+click for multi-sort |
-| Column filters | `filterable` + `meta.filterType` ("text" \| "number" \| "date" \| "boolean" \| "set") per column |
+| Column filters | `filterable` + `meta.filterType` ("text" \| "number" \| "date" \| "boolean" \| "set") per column; each filter has an operator menu, and a column filter's value is a string (default operator) or `{ op, value, value2? }` |
 | Search box | `quickFilter` |
 | Row selection | `selection="single" \| "multiple"`; read with `ref.current.getSelectedRowIds()` or `state.rowSelection` |
 | Editing | `meta: { editable: true, editor: "text" \| "number" \| "date" \| "select" \| "largeText" \| "checkbox" }` + `onCellEdit` that updates your data |
