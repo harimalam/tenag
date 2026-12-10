@@ -22,6 +22,7 @@ import { useGridViews } from "./persist";
 import { hasRowSpans } from "./spans";
 import { useGrid } from "./useGrid";
 import { useColumnDrag } from "./useColumnDrag";
+import { slideOut } from "./motion";
 import { useColumnTransitions } from "./useColumnTransitions";
 import { cellMenuItems, columnMenuItems, viewsMenuItems } from "./menuItems";
 import { chartInput, type ChartInput } from "./chartInput";
@@ -80,7 +81,7 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
     }
     const common = {
       table, row, index: item.index, rowIndexBase: bodyBase + pageOffset, start: item.start, size: sizeOf(item.index), fullWidth: fw(row), autoHeight: autoRowHeight, striped,
-      classNames, shifts: drag ? columnDrag.shifts : settle ? { [settle.id]: settle.x } : undefined, draggingId: drag?.activeId, settleId: settle?.id, settleGo: settle?.go, entering: entering.has(row.id), colEnter, columnDragging: !!drag, placeholder: !!props.isPlaceholderRow?.(row.original), win: colWindow, rowSpanning,
+      classNames, shifts: drag ? columnDrag.shifts : settle ? { [settle.id]: settle.x } : undefined, draggingId: drag?.activeId, settleId: settle?.id, settleGo: settle?.go, entering: entering.has(row.id), enterDelay: entering.has(row.id) ? (item.index % 12) * 18 : undefined, colEnter, columnDragging: !!drag, placeholder: !!props.isPlaceholderRow?.(row.original), win: colWindow, rowSpanning,
       extraClass: rowClass?.(row.original),
       onClick: onRowClick ? (e: React.MouseEvent) => onRowClick(row.original, e) : undefined,
       rowRef: autoRowHeight ? virtualizer.measureElement : undefined,
@@ -176,7 +177,8 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
   const ghostRows = ghosts.map((g) => (
     <BodyRow
       key={`ghost-${g.key}`} table={table} row={g.row as never} index={0} start={g.start} size={rowHeight} striped={false}
-      classNames={classNames} win={colWindow} rowSpanning={rowSpanning} ghost
+      classNames={classNames} win={colWindow} rowSpanning={rowSpanning} ghost={g.slide !== undefined ? "slide" : true}
+      rowRef={g.slide !== undefined ? (el) => slideOut(el, g.start, g.slide!) : undefined}
     />
   ));
 
@@ -294,6 +296,8 @@ function DataGridInner<T extends RowData>(props: DataGridProps<T>, ref: Forwarde
         ref={interaction.rootRef}
         className="tenag__grid"
         role="grid"
+        aria-label={props.ariaLabel}
+        aria-labelledby={props.ariaLabelledBy}
         aria-rowcount={ariaRowCount}
         aria-colcount={table.getVisibleLeafColumns().length}
         tabIndex={0}

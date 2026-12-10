@@ -197,7 +197,7 @@ export function useGrid<T extends RowData>(props: DataGridProps<T>, apiRef?: Ref
   const { entering, ghosts } = useRowTransitions({
     enabled: animate && !printLayout && !rowDrag, dataRows: centerRows, rowHeight, fixedHeights: !autoRowHeight && !fullWidthRows && !masterDetail,
     signature: JSON.stringify([state.sorting, state.columnFilters, state.globalFilter]),
-    visibleIds: () => virtualizer.getVirtualItems().flatMap((item) => rows[item.index]?.id ?? []),
+    visibleItems: () => virtualizer.getVirtualItems().flatMap((item) => (rows[item.index] ? [{ row: rows[item.index]!, start: item.start }] : [])),
   });
 
   const vItems = virtualizer.getVirtualItems();

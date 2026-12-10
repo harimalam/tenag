@@ -201,6 +201,10 @@ export interface DataGridProps<T extends RowData> {
   virtualizeColumns?: boolean | "auto";
   /** Show the column chooser button. */
   columnChooser?: boolean;
+  /** Accessible name of the grid (for screen readers): a short label such as "Tests". */
+  ariaLabel?: string;
+  /** Id of an element (such as your page title) that names the grid. */
+  ariaLabelledBy?: string;
   /** Drag headers to reorder columns, like AG Grid. Default true; pass `false` to turn it off (or `meta.movable: false` on one column). */
   reorderableColumns?: boolean;
   striped?: boolean;

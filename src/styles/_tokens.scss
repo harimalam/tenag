@@ -22,6 +22,9 @@
   --tenag-cell-padding-x: 16px;
   --tenag-shadow-pop: 0 12px 32px rgb(15 23 42 / .14), 0 2px 8px rgb(15 23 42 / .08);
   --tenag-ease: cubic-bezier(.2, .8, .2, 1);
+  // A spring with a 2% overshoot, sampled from Motion's spring(stiffness 420, damping 30). Use it with --tenag-spring-duration.
+  --tenag-spring: linear(0, 0.05, 0.168, 0.313, 0.462, 0.598, 0.715, 0.81, 0.883, 0.937, 0.974, 0.998, 1.012, 1.02, 1.022, 1.021, 1.019, 1.016, 1.013, 1.01, 1.007, 1.005, 1.003, 1.002, 1.001, 1, 1, 1, 1);
+  --tenag-spring-duration: 450ms;
   // Native controls (date picker icon, scrollbars) follow this, only inside the grid.
   --tenag-color-scheme: light;
 }

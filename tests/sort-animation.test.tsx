@@ -27,3 +27,18 @@ describe("sort animation", () => {
     expect(entering(container)).toBe(0);
   });
 });
+
+describe("rows that a sort pushes out of view", () => {
+  it("leave as sliding ghosts and are cleaned up afterwards", async () => {
+    const rows = Array.from({ length: 40 }, (_, i) => ({ id: String(i), n: i }));
+    const cols: GridColumnDef<{ id: string; n: number }>[] = [{ accessorKey: "n", header: "N", size: 100 }];
+    const { container } = render(<DataGrid data={rows} columns={cols} getRowId={(r) => r.id} height={200} />);
+    fireEvent.click(screen.getByRole("columnheader", { name: /N/ })); // ascending: unchanged order
+    fireEvent.click(screen.getByRole("columnheader", { name: /N/ })); // descending: the visible rows move to the far end
+    const ghosts = container.querySelectorAll(".tenag__row--ghost");
+    expect(ghosts.length).toBeGreaterThan(0);
+    expect(ghosts[0]!.getAttribute("aria-hidden")).toBe("true");
+    await new Promise((r) => setTimeout(r, 700));
+    expect(container.querySelector(".tenag__row--ghost")).toBeNull();
+  });
+});

@@ -12,3 +12,4 @@ export { useGridViews, useGridStatePersistence, serializeState, parseState, type
 export { Chart, buildChartData, type ChartType, type ChartSeries, type ChartData } from "./grid/Chart";
 export { buildPivot } from "./grid/pivot";
 export type { ColumnMetaOptions } from "./grid/types";
+export { rowActionsColumn, type RowActionsOptions, type MenuItem } from "./grid/rowActions";

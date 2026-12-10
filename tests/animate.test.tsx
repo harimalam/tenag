@@ -16,7 +16,7 @@ describe("animations", () => {
     rerender(<DataGrid {...props} data={mk([1, 3, 4, 5])} />);
     expect(container.querySelectorAll(".tenag__row--exit").length).toBe(1);
     expect(container.querySelector(".tenag__row--exit")!.getAttribute("aria-hidden")).toBe("true");
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 650));
     expect(container.querySelector(".tenag__row--exit")).toBeNull();
     expect(container.querySelector(".tenag__row--enter")).toBeNull();
   });

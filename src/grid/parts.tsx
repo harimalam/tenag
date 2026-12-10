@@ -212,7 +212,10 @@ export interface BodyRowProps<T extends RowData> {
   /** Row is still loading (server-side row model): cells show skeletons. */
   placeholder?: boolean;
   /** A removed row fading out where it used to be. */
-  ghost?: boolean;
+  /** A row kept for a moment after it left: `true` fades out in place, `"slide"` is animated by the caller (Motion). */
+  ghost?: boolean | "slide";
+  /** Stagger (ms) for the rise-in of rows that arrive because of a sort or filter. */
+  enterDelay?: number;
   /** Column whose body cells glide into place after a column drop. */
   settleId?: string | null;
   settleGo?: boolean;
@@ -226,7 +229,7 @@ export interface BodyRowProps<T extends RowData> {
 
 export function BodyRow<T extends RowData>({
   table, row, index, rowIndexBase = 0, start, size, autoHeight, striped, classNames, shifts, draggingId, extraClass, onClick,
-  rowRef, dy = 0, rowDragging, pinnedRow, win, rowSpanning, fullWidth, entering, placeholder, ghost, settleId, settleGo, colEnter, columnDragging,
+  rowRef, dy = 0, rowDragging, pinnedRow, win, rowSpanning, fullWidth, entering, enterDelay, placeholder, ghost, settleId, settleGo, colEnter, columnDragging,
 }: BodyRowProps<T>) {
   const isStatic = start === undefined;
   /** Resolve col/row spans: widen column-spanning cells, drop cells another cell's column span covers. */
@@ -244,7 +247,7 @@ export function BodyRow<T extends RowData>({
       ref={rowRef}
       data-index={index}
       role={ghost ? "presentation" : "row"}
-      aria-hidden={ghost || undefined}
+      aria-hidden={ghost ? true : undefined}
       aria-rowindex={ghost ? undefined : rowIndexBase + index + 1}
       aria-selected={table.options.enableRowSelection ? row.getIsSelected() : undefined}
       onClick={onClick}
@@ -255,7 +258,8 @@ export function BodyRow<T extends RowData>({
         autoHeight && "tenag__row--auto",
         row.getIsGrouped() && "tenag__row--group",
         entering && "tenag__row--enter",
-        ghost && "tenag__row--exit",
+        ghost === true && "tenag__row--exit",
+        ghost === "slide" && "tenag__row--ghost",
         rowDragging && "tenag__row--dragging",
         striped && "tenag__row--striped",
         classNames?.row,
@@ -264,6 +268,7 @@ export function BodyRow<T extends RowData>({
       style={{
         ...(isStatic ? null : rowSpanning ? { top: start + dy } : { transform: `translateY(${start + dy}px)` }),
         ...(autoHeight ? { minHeight: size } : { height: size }),
+        ...(entering && enterDelay ? { animationDelay: `${enterDelay}ms` } : null),
       }}
     >
       {fullWidth ? (

@@ -2,11 +2,16 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-export interface Ghost<R> { row: R; start: number; key: number }
+/** A row kept on screen for a moment after it left. `slide`: how far it travels while leaving (a sort moved it away), else it only fades. */
+export interface Ghost<R> { row: R; start: number; key: number; slide?: number }
 
 const LIFE = 260;
 /** Long enough for the slide-in of rows that arrive because of a sort or filter. */
-const SLIDE_LIFE = 420;
+const SLIDE_LIFE = 520;
+/** How long a row that left because of a sort stays mounted while it springs away. */
+const GHOST_LIFE = 520;
+const MIN_TRAVEL = 60;
+const MAX_TRAVEL = 360;
 
 /**
  * Detects rows that appeared / disappeared because the DATA changed (not because of scrolling) so they can
@@ -22,10 +27,10 @@ export function useRowTransitions<R extends { id: string }>(opts: {
   fixedHeights: boolean;
   /** Changes whenever the sort or filter changes. */
   signature: string;
-  /** Ids of the rows currently rendered by the virtualizer. */
-  visibleIds: () => string[];
+  /** The rows currently rendered by the virtualizer, with their offsets. */
+  visibleItems: () => { row: R; start: number }[];
 }) {
-  const { enabled, dataRows, rowHeight, fixedHeights, signature, visibleIds } = opts;
+  const { enabled, dataRows, rowHeight, fixedHeights, signature, visibleItems } = opts;
   const prev = useRef<R[] | null>(null);
   const [added, setEntering] = useState<ReadonlySet<string>>(new Set());
   const [rising, setRising] = useState<ReadonlySet<string>>(new Set());
@@ -38,19 +43,41 @@ export function useRowTransitions<R extends { id: string }>(opts: {
 
   // runs on every commit, but only sets state when the sort/filter signature changed
   const lastSignature = useRef(signature);
-  const lastVisible = useRef<ReadonlySet<string>>(new Set());
+  const lastVisible = useRef<ReadonlyMap<string, { row: R; start: number }>>(new Map());
   useLayoutEffect(() => {
-    const ids = visibleIds();
+    const items = visibleItems();
+    const ids = new Set(items.map((i) => i.row.id));
     if (enabled && lastSignature.current !== signature) {
-      const fresh = ids.filter((id) => !lastVisible.current.has(id));
+      const fresh = items.filter((i) => !lastVisible.current.has(i.row.id)).map((i) => i.row.id);
       if (fresh.length) {
         setRising(new Set(fresh));
         clearTimeout(riseTimer.current);
         riseTimer.current = setTimeout(() => setRising(new Set()), SLIDE_LIFE);
       }
+      // rows that were on screen and still exist, but a sort/filter moved them out of view: let them slide away
+      if (fixedHeights) {
+        const gone = [...lastVisible.current.values()].filter((i) => !ids.has(i.row.id));
+        if (gone.length) {
+          const index = new Map<string, number>();
+          dataRows.forEach((r, i) => index.set(r.id, i));
+          const leaving: Ghost<R>[] = [];
+          for (const g of gone) {
+            const j = index.get(g.row.id);
+            if (j === undefined) continue; // removed rows are handled by the fade-out below
+            const diff = j * rowHeight - g.start;
+            const travel = Math.min(MAX_TRAVEL, Math.max(MIN_TRAVEL, Math.abs(diff))) * (diff < 0 ? -1 : 1);
+            leaving.push({ row: g.row, start: g.start, key: seq.current++, slide: travel });
+          }
+          if (leaving.length) {
+            setGhosts((cur) => [...cur, ...leaving]);
+            clearTimeout(ghostTimer.current);
+            ghostTimer.current = setTimeout(() => setGhosts([]), GHOST_LIFE);
+          }
+        }
+      }
     }
     lastSignature.current = signature;
-    lastVisible.current = new Set(ids);
+    lastVisible.current = new Map(items.map((i) => [i.row.id, i]));
   });
   const entering = useMemo<ReadonlySet<string>>(() => (rising.size ? new Set([...added, ...rising]) : added), [added, rising]);
 
@@ -81,9 +108,9 @@ export function useRowTransitions<R extends { id: string }>(opts: {
     const removed: Ghost<R>[] = [];
     before.forEach((r, i) => { if (!nowIds.has(r.id)) removed.push({ row: r, start: i * rowHeight, key: seq.current++ }); });
     if (removed.length === 0 || removed.length > Math.max(3, before.length * 0.5)) return;
-    setGhosts(removed);
+    setGhosts((cur) => [...cur, ...removed]);
     clearTimeout(ghostTimer.current);
-    ghostTimer.current = setTimeout(() => setGhosts([]), LIFE);
+    ghostTimer.current = setTimeout(() => setGhosts([]), GHOST_LIFE);
   }, [dataRows]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return { entering, ghosts };

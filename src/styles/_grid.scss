@@ -114,6 +114,10 @@
   &__agg { font-variant-numeric: tabular-nums; }
   &__cell--covered { pointer-events: none; background: transparent; }
   &__cell--merged { z-index: 1; background: var(--tenag-color-bg); border-bottom: 1px solid var(--tenag-color-border); }
+  // content is centred on the row's middle line; custom renderers (pills, icon buttons) must not push it off with margins or a tall line box
+  &__cell > * { margin-block: 0; align-self: center; min-width: 0; max-width: 100%; }
+  &__cell { line-height: 1.25; }
+  &__actions-btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; inline-size: 28px; block-size: 28px; border-radius: 6px; cursor: pointer; color: var(--tenag-color-text-muted); fill: currentColor; transition: background-color 120ms ease, color 120ms ease; &:hover, &[aria-expanded="true"] { background: var(--tenag-color-row-hover); color: var(--tenag-color-text); } &:focus-visible { outline: 2px solid var(--tenag-color-focus); outline-offset: -2px; } }
   &__cell, &__hcell { position: relative; display: flex; align-items: center; flex: none; padding: 0 var(--tenag-cell-padding-x); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: inherit; }
   &__hcell { font-weight: 550; color: var(--tenag-color-text); user-select: none; background: var(--tenag-color-surface); transition: background-color 120ms ease;
     // short divider between columns instead of a full-height rule
@@ -164,16 +168,17 @@
   .tenag__row { break-inside: avoid; }
 }
 
-/* Motion: pure CSS, no runtime. Rows are keyed by id, so a row that gets a new position slides there. */
+/* Motion: CSS transitions on a spring curve; rows pushed out of view by a sort leave with Motion (see grid/motion.ts). Rows are keyed by id, so a row that gets a new position slides there. */
 .tenag--animated {
-  .tenag__row { transition: transform var(--tenag-row-move-duration, 320ms) var(--tenag-ease), top var(--tenag-row-move-duration, 320ms) var(--tenag-ease), background-color 120ms ease; }
+  .tenag__row { transition: transform var(--tenag-row-move-duration, var(--tenag-spring-duration)) var(--tenag-spring), top var(--tenag-row-move-duration, var(--tenag-spring-duration)) var(--tenag-spring), background-color 120ms ease; }
   .tenag__chevron { transition: transform 120ms ease; }
-  .tenag__row--enter { animation: tenag-row-in var(--tenag-row-move-duration, 320ms) var(--tenag-ease) both; }
+  .tenag__row--enter { animation: tenag-row-in var(--tenag-row-move-duration, var(--tenag-spring-duration)) var(--tenag-spring) both; }
+  .tenag__row--ghost { pointer-events: none; z-index: 0; transition: none; }
   .tenag__row--exit { animation: tenag-row-out var(--tenag-anim-duration, 180ms) ease-in forwards; pointer-events: none; z-index: 0; }
-  .tenag__cell--settle { transition: transform var(--tenag-anim-duration, 180ms) cubic-bezier(.2, .8, .2, 1); }
+  .tenag__cell--settle { transition: transform var(--tenag-spring-duration) var(--tenag-spring); }
   .tenag__row--dragging { transition: background-color 120ms ease; }
   .tenag__cell--glide { transition: transform var(--tenag-anim-duration, 200ms) cubic-bezier(.2, .8, .2, 1); }
-  .tenag__hcell--settle { transition: transform var(--tenag-anim-duration, 200ms) cubic-bezier(.2, .8, .2, 1); }
+  .tenag__hcell--settle { transition: transform var(--tenag-spring-duration) var(--tenag-spring); }
   .tenag__col-enter { animation: tenag-col-in var(--tenag-anim-duration, 220ms) ease-out; }
   &.tenag--col-settle { .tenag__cell, .tenag__hcell, .tenag__fcell { transition: width var(--tenag-anim-duration, 220ms) cubic-bezier(.2, .8, .2, 1); } .tenag__region--center { transition: min-width var(--tenag-anim-duration, 220ms) ease; } }
   .tenag__cell--merged { transition: height var(--tenag-anim-duration, 180ms) ease; }
