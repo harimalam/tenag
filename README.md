@@ -7,12 +7,13 @@ npm package: `tenag-grid`.
 AG Grid-class features. MIT licensed. No license keys, no watermarks.
 
 [![npm version](https://img.shields.io/npm/v/tenag-grid?color=2563eb&logo=npm)](https://www.npmjs.com/package/tenag-grid)
+[![Live demo](https://img.shields.io/badge/demo-live-7c3aed?logo=githubpages&logoColor=white)](https://harimalam.github.io/tenag/)
 [![CI](https://github.com/harimalam/tenag/actions/workflows/ci.yml/badge.svg)](https://github.com/harimalam/tenag/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-16a34a)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/types-included-3178c6?logo=typescript&logoColor=white)](docs/api-reference.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-f97316)](CONTRIBUTING.md)
 
-[Getting started](docs/getting-started.md) · [Documentation](docs/README.md) · [Recipes](docs/recipes.md) · [Contributing](CONTRIBUTING.md)
+[**Live demo**](https://harimalam.github.io/tenag/) · [Getting started](docs/getting-started.md) · [Documentation](docs/README.md) · [Recipes](docs/recipes.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 

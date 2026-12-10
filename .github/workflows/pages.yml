@@ -1,0 +1,66 @@
+name: Demo
+
+# Builds the live demo (demo/) and publishes it to GitHub Pages: https://harimalam.github.io/tenag/
+# The demo uses the released tenag-grid package from npm, so it shows what users install.
+
+on:
+  push:
+    branches: [main]
+    paths: ["demo/**", ".github/workflows/pages.yml"]
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo/package-lock.json
+      - uses: actions/configure-pages@v6
+      - run: npm ci
+      # after a release, wait for npm to serve the new version, then use the newest tenag-grid
+      - name: Use the latest released tenag-grid
+        run: |
+          want="$(node -p "require('../package.json').version")"
+          for i in $(seq 1 30); do
+            have="$(npm view tenag-grid version --prefer-online 2>/dev/null || true)"
+            [ "$have" = "$want" ] && break
+            sleep 10
+          done
+          npm install --no-save --no-audit --no-fund "tenag@npm:tenag-grid@latest"
+          node -p "'tenag-grid ' + require('tenag/package.json').version"
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: demo/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

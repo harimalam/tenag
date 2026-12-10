@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "tenag/styles.css";
+
+/* `dark:` follows the .dark class on <html> (set by the theme switch), not the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Brand B: map tenag tokens to the Tailwind theme */
+.brand-emerald {
+  --tenag-color-primary: var(--color-emerald-600);
+  --tenag-color-row-selected: var(--color-emerald-50);
+  --tenag-radius: 2px;
+}
+
+/* Accent swatches on the showcase: one variable re-skins the grid */
+.accent-indigo  { --tenag-color-primary: #4f46e5; --tenag-color-focus: #6366f1; }
+.accent-emerald { --tenag-color-primary: #059669; --tenag-color-focus: #10b981; }
+.accent-rose    { --tenag-color-primary: #e11d48; --tenag-color-focus: #f43f5e; }
+.accent-amber   { --tenag-color-primary: #d97706; --tenag-color-focus: #f59e0b; }
+.accent-slate   { --tenag-color-primary: #334155; --tenag-color-focus: #64748b; }
+.dark .accent-slate { --tenag-color-primary: #94a3b8; --tenag-color-focus: #cbd5e1; --tenag-color-primary-contrast: #0f172a; }
+
+.hero-glow {
+  background:
+    radial-gradient(60rem 28rem at 15% -10%, color-mix(in srgb, #6366f1 22%, transparent), transparent 60%),
+    radial-gradient(50rem 24rem at 90% 0%, color-mix(in srgb, #d946ef 16%, transparent), transparent 60%);
+}
+.dark .hero-glow {
+  background:
+    radial-gradient(60rem 28rem at 15% -10%, color-mix(in srgb, #6366f1 30%, transparent), transparent 60%),
+    radial-gradient(50rem 24rem at 90% 0%, color-mix(in srgb, #d946ef 22%, transparent), transparent 60%);
+}
+
+/* the tab label and blurb already say what the demo is */
+[role="tabpanel"] > section > h2:first-child { display: none; }
