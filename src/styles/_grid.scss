@@ -116,14 +116,18 @@
   &__cell--merged { z-index: 1; background: var(--tenag-color-bg); border-bottom: 1px solid var(--tenag-color-border); }
   // content is centred on the row's middle line; custom renderers (pills, icon buttons) must not push it off with margins or a tall line box
   &__cell > * { margin-block: 0; align-self: center; min-width: 0; max-width: 100%; }
+  // plain text gets its "…" here; custom content (pills, buttons, avatars) sits in it centred on the line
+  &__ctext { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: inherit; > * { vertical-align: middle; max-width: 100%; } }
   &__cell { line-height: 1.25; }
   &__actions-btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; inline-size: 28px; block-size: 28px; border-radius: 6px; cursor: pointer; color: var(--tenag-color-text-muted); fill: currentColor; transition: background-color 120ms ease, color 120ms ease; &:hover, &[aria-expanded="true"] { background: var(--tenag-color-row-hover); color: var(--tenag-color-text); } &:focus-visible { outline: 2px solid var(--tenag-color-focus); outline-offset: -2px; } }
   &__cell, &__hcell { position: relative; display: flex; align-items: center; flex: none; padding: 0 var(--tenag-cell-padding-x); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: inherit; }
   &__hcell { font-weight: 550; color: var(--tenag-color-text); user-select: none; background: var(--tenag-color-surface); transition: background-color 120ms ease;
     // short divider between columns instead of a full-height rule
-    &:not(:last-child)::before { content: ""; position: absolute; inset-inline-end: 0; top: 28%; height: 44%; width: 1px; background: var(--tenag-color-border); pointer-events: none; }
+    &::before { content: ""; position: absolute; inset-inline-end: 0; top: 28%; height: 44%; width: 1px; background: var(--tenag-color-border); pointer-events: none; }
     &--sortable { cursor: pointer; }
   }
+  // ...except after the last column of the row (each pinned region is its own container, so :last-child alone hides the pinned column's divider)
+  &__hrow > &__region:last-child > &__hcell:last-child::before { display: none; }
   // pinned columns are sticky as whole regions (see Regions in parts.tsx)
   &__pad { flex: none; }
   &__region { display: flex; flex: none; position: relative; }

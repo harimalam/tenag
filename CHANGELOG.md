@@ -2,6 +2,13 @@
 
 All notable changes to `tenag-grid`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (while on 0.x, a minor release may change behaviour).
 
+## 0.4.1 - 2026-12-10
+
+### Fixed
+
+- **The header divider after a pinned column was missing** (the column's header cell is the last child of its pinned region, so the "not last" rule hid it). Dividers now appear after every column except the last of the row.
+- **Long cell text is cut with "…"** instead of being clipped with no marker (a flex cell cannot draw an ellipsis on text that is its direct child; cell content now sits in a block wrapper).
+
 ## 0.4.0 - 2026-12-10
 
 ### Added
